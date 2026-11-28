@@ -282,7 +282,8 @@ button:focus-visible,.track:focus-visible,.card:focus-visible{outline:2px solid 
 .wkpick.on{display:flex;animation:pop .4s both}
 .wkpick input{width:100%;accent-color:var(--gold);height:32px}
 .wkpick output{font-family:var(--serif);font-size:20px}
-.go{margin-top:16px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--cream);color:var(--night);font:600 15px var(--sans);cursor:pointer;opacity:.35;pointer-events:none;transition:opacity .3s}
+.go{margin-top:16px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--cream);color:var(--night);font:600 15px var(--sans);cursor:pointer;opacity:.55;transition:opacity .3s}
+.seasons.ask button{border-color:var(--gold);animation:askp .45s ease 2}@keyframes askp{50%{transform:scale(1.04)}}
 .go.on{opacity:1;pointer-events:auto}
 
 /* cute faces on fruit + cup */
@@ -776,7 +777,7 @@ document.getElementById('join').onclick=function(){var ys=document.querySelector
 /* ---------- personalization ---------- */
 var ME={s:null,w:20};
 var seasonBtns=[].slice.call(document.querySelectorAll('.seasons button')),wkpick=document.getElementById('wkpick'),wkin=document.getElementById('wkin'),wkout=document.getElementById('wkout'),go=document.getElementById('go');
-seasonBtns.forEach(function(b){b.onclick=function(){seasonBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});ME.s=b.dataset.s;wkpick.classList.toggle('on',ME.s==='pregnant');go.classList.add('on');chatRun=false;};});
+seasonBtns.forEach(function(b){b.onclick=function(){seasonBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});ME.s=b.dataset.s;wkpick.classList.toggle('on',ME.s==='pregnant');go.classList.add('on');if(go.textContent==='Pick one above first')go.textContent='Show me my Belly';chatRun=false;};});
 wkin.oninput=function(){ME.w=+wkin.value;wkout.textContent='week '+ME.w;};
 go.onclick=function(){applySeason();
  scenes[1].scrollIntoView({behavior:'smooth'});};
@@ -1370,7 +1371,7 @@ function showBuild(cb){var h=document.querySelector('.hello'),b=h.querySelector(
  [].forEach.call(lis,function(li,i){setTimeout(function(){li.classList.add('on');if(navigator.vibrate)navigator.vibrate(6);},350+i*step);});
  setTimeout(function(){b.querySelector('h2').textContent=(ME.s&&ME.s!=='all'&&TR[ME.s])?'Your '+TR[ME.s].nm+' Belly is ready.':'Your Belly is ready.';},350+lis.length*step+120);
  setTimeout(function(){cb();setTimeout(function(){b.classList.remove('on');},800);},350+lis.length*step+(reduce?200:900));}
-go.onclick=function(){applySeason();showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
+go.onclick=function(){if(!ME.s){var sz=document.querySelector('.seasons');sz.classList.remove('ask');void sz.offsetWidth;sz.classList.add('ask');go.textContent='Pick one above first';setTimeout(function(){if(go.textContent==='Pick one above first')go.textContent='Show me my Belly';},1800);return;}applySeason();showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
 document.getElementById('skip').onclick=function(){ME.s='all';seasonBtns.forEach(function(b){b.setAttribute('aria-pressed','false');});wkpick.classList.remove('on');chatRun=false;applyTrack();
  showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
 
