@@ -16,7 +16,7 @@ document.getElementById('join').onclick=function(){var ys=document.querySelector
 /* ---------- personalization ---------- */
 var ME={s:null,w:20};
 var seasonBtns=[].slice.call(document.querySelectorAll('.seasons button')),wkpick=document.getElementById('wkpick'),wkin=document.getElementById('wkin'),wkout=document.getElementById('wkout'),go=document.getElementById('go');
-seasonBtns.forEach(function(b){b.onclick=function(){seasonBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});ME.s=b.dataset.s;wkpick.classList.toggle('on',ME.s==='pregnant');go.classList.add('on');chatRun=false;};});
+seasonBtns.forEach(function(b){b.onclick=function(){seasonBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});ME.s=b.dataset.s;wkpick.classList.toggle('on',ME.s==='pregnant');go.classList.add('on');if(go.textContent==='Pick one above first')go.textContent='Show me my Belly';chatRun=false;};});
 wkin.oninput=function(){ME.w=+wkin.value;wkout.textContent='week '+ME.w;};
 go.onclick=function(){applySeason();
  scenes[1].scrollIntoView({behavior:'smooth'});};
@@ -654,7 +654,7 @@ function showBuild(cb){var h=document.querySelector('.hello'),b=h.querySelector(
  [].forEach.call(lis,function(li,i){setTimeout(function(){li.classList.add('on');if(navigator.vibrate)navigator.vibrate(6);},350+i*step);});
  setTimeout(function(){b.querySelector('h2').textContent=(ME.s&&ME.s!=='all'&&TR[ME.s])?'Your '+TR[ME.s].nm+' Belly is ready.':'Your Belly is ready.';},350+lis.length*step+120);
  setTimeout(function(){cb();setTimeout(function(){b.classList.remove('on');},800);},350+lis.length*step+(reduce?200:900));}
-go.onclick=function(){applySeason();showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
+go.onclick=function(){if(!ME.s){var sz=document.querySelector('.seasons');sz.classList.remove('ask');void sz.offsetWidth;sz.classList.add('ask');go.textContent='Pick one above first';setTimeout(function(){if(go.textContent==='Pick one above first')go.textContent='Show me my Belly';},1800);return;}applySeason();showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
 document.getElementById('skip').onclick=function(){ME.s='all';seasonBtns.forEach(function(b){b.setAttribute('aria-pressed','false');});wkpick.classList.remove('on');chatRun=false;applyTrack();
  showBuild(function(){scenes[1].scrollIntoView({behavior:'smooth'});});};
 
