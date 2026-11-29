@@ -89,7 +89,11 @@ export interface SocialPost {
   fb_post_id: string | null;
   ig_container_id: string | null;
   ig_media_id: string | null;
+  scheduled_at?: string | null;
 }
+
+/** An Instagram reel container not FINISHED this long after its slot is treated as stuck. */
+export const IG_STUCK_HOURS = 6;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -139,9 +143,11 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
         await dbUpdate(`social_posts?id=eq.${encodeURIComponent(post.id)}`, { ig_container_id: container, updated_at: new Date().toISOString() });
       }
       let ready = false;
+      let lastCode = '';
       // Short poll only (edge functions must answer in ~25s). Not ready -> "processing"; the next run finishes it.
       for (let i = 0; i < 3; i++) {
         const s = await graph<{ status_code: string }>(`/${container}`, { token: a.pageToken, params: { fields: 'status_code' } });
+        lastCode = s.status_code;
         if (s.status_code === 'FINISHED') { ready = true; break; }
         if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new MetaError(`media container ${s.status_code}`);
         await sleep(2000);
@@ -150,6 +156,12 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
         const pub = await graph<{ id: string }>(`/${a.igId}/media_publish`, { method: 'POST', token: a.pageToken, params: { creation_id: container } });
         patch.ig_media_id = pub.id;
       } else {
+        // Nov 29: one reel sat IN_PROGRESS 30h and every run_due re-polled it while the next day's post waited behind it.
+        // Past IG_STUCK_HOURS the row fails (Facebook id kept) so the queue moves on; re-post Instagram by hand in Admin.
+        const since = Date.parse(post.scheduled_at ?? '') || 0;
+        if (since && Date.now() - since > IG_STUCK_HOURS * 3600_000) {
+          throw new MetaError(`reel still ${lastCode || 'processing'} after ${IG_STUCK_HOURS}h; re-post Instagram by hand in Admin`);
+        }
         igPending = true;
       }
     }
