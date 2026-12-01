@@ -28,6 +28,9 @@ export async function sendEbookEmail(session: Stripe.Checkout.Session, again = f
         ? { icon: '', title: 'Print your favourites', text: 'Every page prints on one sheet. Stick tonight’s recipe on the fridge.' }
         : { icon: '', title: 'Keep it like an app', text: 'Open it, tap Share, then Add to Home Screen.' },
       { icon: '', title: 'Want me at 3am too?', text: 'Belly is free for 7 days at app.meetbelly.com.' },
+      ...(!again && product === 'first30'
+        ? [{ icon: '', title: 'Warm bowls for the month', text: 'The Belly Recipe Book, $19, one-time: meetbelly.com/recipes' }]
+        : []),
     ],
     cta: { label: `Open ${name}`, url: link },
     note: `Receipt: ${name} · one-time purchase · no subscription. Lost this email? Get your link any time at meetbelly.com/first30/access`,
