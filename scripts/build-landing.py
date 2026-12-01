@@ -11,6 +11,12 @@ of silently shipping a mock checkout.
 """
 import pathlib, re, sys
 
+# Retired 2026-12-01: public/landing is now the source of truth (PRs #22-#31
+# edited it directly; belly-feed-deploy.html lags). Running this would undo
+# those fixes. Edit public/landing directly. --force only after a full resync.
+if "--force" not in sys.argv:
+    sys.exit("build-landing: retired. Edit public/landing directly (see header).")
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "belly-feed-deploy.html"
 OUT = ROOT / "public" / "landing"
