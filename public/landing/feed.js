@@ -82,6 +82,7 @@ function setStop(k){k=Math.max(0,Math.min(STOPS.length-1,k));if(k===cur)return;c
  gw.style.setProperty('--g',t.g);gw.style.setProperty('--gs',t.gs);gw.style.setProperty('--gcol',t.col);gamb.style.setProperty('--c',t.c);
  fruit.innerHTML=cute(F[s.f],s.f);fruit.style.setProperty('--fs',s.s);fruit.classList.remove('swap');void fruit.offsetWidth;fruit.classList.add('swap');
  wkEl.textContent=s.lab||'week '+s.w;cmEl.textContent=s.cm||'';fn.textContent=s.nm||'size of '+s.n;bn.textContent=s.b;
+ if(touched&&ME.s==='pregnant'){var gb=document.querySelector('#glowbtn .txt');if(gb)gb.textContent='see week '+s.w+' inside · 7 days free';}
  if(navigator.vibrate&&touched)navigator.vibrate(8);}
 setStop(1);
 function startAuto(){if(touched||auto||reduce||(ME.s&&ME.s!=='all'))return;auto=setInterval(function(){setStop(cur>=STOPS.length-1?0:cur+1);},2200);}
