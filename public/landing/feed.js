@@ -464,7 +464,7 @@ document.getElementById('svp').onclick=function(){sv=Math.min(8,sv+1);rcp();};do
 var COL0=document.getElementById('col2').innerHTML;
 var TR={pregnant:{nm:'Growing',o:['bella','scan','offer','first30','glow','meme','breathe','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
  me:['me at 3am, googling:','is this normal?','why am I crying at a commercial','can I eat this','Skip the 3am spiral.'],
- sc:['lavender calm','BODY LOTION · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies chosen for this week.'},
+ sc:['lavender calm','BODY LOTION · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies for pregnancy.'},
 trying:{nm:'The Wait',o:['bella','glow','offer','meme','first30','scan','breathe','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
  me:['me, day 9 of the wait:','is this a symptom or wishful thinking','how many days until I can test','did I do this right','Skip the two-week-wait spiral.'],
  sc:['rose glow','FACE SERUM · 1 FL OZ',"Know what's in it before it's on you.",''],sh:'Remedies chosen for your cycle.',
