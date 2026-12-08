@@ -425,9 +425,11 @@ async function handleInvoicePaid(inv: Stripe.Invoice) {
 // ======================================================================
 /*
  * One-time orders (e-books, shop). Durable ledger = the Checkout Session's own metadata:
- *   bx_fulfilled=1  email/ship notice sent      bx_tracked=1  order_paid acknowledged by PostHog
- * Each step re-reads the live session first, so Stripe retries skip steps already done
- * (no duplicate emails or ship notices) and redo only what failed. If tracking is not
+ *   bx_fulfilled=1  email/ship notice accepted    bx_tracked=1  order_paid acknowledged by PostHog
+ *   bx_email_id     Resend receipt ID for new e-book deliveries; not proof of inbox delivery
+ * The durable markers prevent repeats after confirmation. A stable Resend key also
+ * deduplicates concurrent e-book sends or marker failures within its 24-hour window.
+ * Older unmarked attempts may require provider reconciliation before replay. If tracking is not
  * acknowledged we throw → webhook returns 500 → Stripe retries for up to 3 days.
  * Unacked orders are also findable later: paid sessions without bx_tracked=1.
  */
@@ -444,9 +446,13 @@ async function fulfillOneTime(evSession: Stripe.Checkout.Session, event?: Stripe
   if (!md.bx_paid_at) await markSession(session.id, { bx_paid_at: paidAt });
 
   if (md.bx_fulfilled !== '1') {
-    if (md.source === 'ebook') await deliverEbook(session);
-    else await notifyShopOrder(session);
-    await markSession(session.id, { bx_fulfilled: '1' });
+    if (md.source === 'ebook') {
+      const emailId = await deliverEbook(session);
+      await markSession(session.id, { bx_fulfilled: '1', bx_email_id: emailId });
+    } else {
+      await notifyShopOrder(session);
+      await markSession(session.id, { bx_fulfilled: '1' });
+    }
   }
   if (md.bx_tracked !== '1') {
     await trackPaidOrder(session, md.source === 'ebook' ? 'ebook' : 'shop', paidAt, event?.id);
@@ -501,9 +507,10 @@ async function trackPaymentFailed(session: Stripe.Checkout.Session, event: Strip
 
 async function deliverEbook(session: Stripe.Checkout.Session) {
   const sent = await sendEbookEmail(session);
-  if (!sent) return;
+  if (!sent) throw new Error('ebook: paid session missing a valid recipient or known product');
   await dbUpsert('funnel_leads', { email: sent.email, kind: 'ebook_purchase', product_key: sent.product, variant: 'a', stage: null, anon_id: null }, 'email,kind,product_key').catch((e) => console.error('ebook lead', e));
-  console.log('ebook delivered', sent.product, session.id);
+  console.log('ebook email accepted', sent.product, session.id);
+  return sent.providerId;
 }
 
 /** Landing-feed shop order paid → email the owner everything needed to pack and ship it. */
