@@ -297,13 +297,16 @@ export function landingUrl(req: Request): string {
 }
 
 // ---------------------------------------------------------------- email (Resend)
-export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<string> {
+export async function sendEmail(to: string, subject: string, html: string, text: string, options: { idempotencyKey?: string } = {}): Promise<string> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error('RESEND_API_KEY is not configured');
   const from = process.env.RESEND_FROM || 'Belly <hello@meetbelly.com>';
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${key}`, 'Content-Type': 'application/json',
+      ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
+    },
     body: JSON.stringify({ from, to: [to], subject, html, text, reply_to: process.env.RESEND_REPLY_TO || undefined }),
   });
   if (!resp.ok) throw new Error(`resend failed: ${resp.status} ${(await resp.text().catch(() => '')).slice(0, 200)}`);
