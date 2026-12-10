@@ -38,6 +38,9 @@ export async function sendEbookEmail(session: Stripe.Checkout.Session, again = f
     footer: { reason: `You're getting this because you bought ${name}.` },
   });
   const text = `Hi mama, it's Bella. ${name} is yours.\n\nOpen it: ${link}\n\nKeep this email, that link is your copy forever. Lost it? meetbelly.com/first30/access\n\n— Bella, Belly`;
-  await sendEmail(email, again ? `Your link to ${name}` : `${name} is yours, mama`, html, text);
-  return { email, product, name };
+  // Automatic delivery retries share a key; explicit customer resends are independent.
+  const providerId = await sendEmail(email, again ? `Your link to ${name}` : `${name} is yours, mama`, html, text,
+    again ? {} : { idempotencyKey: `belly-ebook-fulfill/${session.id}` });
+  if (!providerId) throw new Error('ebook: email provider returned no message ID');
+  return { email, product, name, providerId };
 }
