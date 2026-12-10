@@ -12,7 +12,7 @@ const BOOKS: Record<string, string> = { first30: FIRST30_HTML, solids: SOLIDS_HT
 const NEXT: Record<string, { eyebrow: string; title: string; accent: string; line: string; cta: string; href: string }> = {
   first30: { eyebrow: 'Next from Belly', title: 'Feed', accent: 'yourself.', line: 'Sixteen warm bowls, including the recovery ones. One pot, twenty minutes.', cta: 'The Recipe Book · $19', href: '/recipes?ref=book-first30' },
   solids: { eyebrow: 'Next from Belly', title: 'Warm bowls for', accent: 'everyone.', line: 'Sixteen easy recipes, four just for littles. One pot, twenty minutes.', cta: 'The Recipe Book · $19', href: '/recipes?ref=book-solids' },
-  recipes: { eyebrow: 'Next from Belly', title: 'The first month,', accent: 'held.', line: 'One page a day for you and baby. What’s normal, a warm bowl, a tiny win.', cta: 'The First 30 · $29', href: '/first30?ref=book-recipes' },
+  recipes: { eyebrow: 'Next from Belly', title: 'The first month,', accent: 'covered.', line: 'One page a day for you and baby. What’s normal, a warm bowl, a tiny win.', cta: 'The First 30 · $29', href: '/first30?ref=book-recipes' },
 };
 
 function withNext(product: string, html: string) {
