@@ -376,7 +376,9 @@ function tipScene(){var st=STOPS[feedN%STOPS.length],k=feedN++,t=TRI[st.t],tb=TB
  e.innerHTML='<div class="amb" style="--c:'+t.c+';--y:35%"></div><div class="visual"><div class="gorb tipfruit" style="--g:'+t.g+';--gs:'+t.gs+'"><div class="fruit" style="--fs:'+st.s+'">'+cute(F[st.f],st.f)+'</div></div></div><div class="copy"><p class="mono">'+(st.lab||'week '+st.w)+' · '+(st.nm||'size of '+st.n)+'</p><h2 style="margin-top:8px">'+st.b+'</h2>'+(yr?'<button class="addbtn" data-offer="trial"><span class="txt">start 7 days free · $89/yr after</span></button>':'<button class="addbtn" data-offer="tip" data-item="'+tb[0]+'" data-price="'+tb[1]+'"><span class="txt">'+tb[0]+' · '+tb[1]+'</span></button>')+'</div>';
  if(k%5===2){e.querySelector('.visual').innerHTML=qaV(k);e.querySelector('.copy .mono').textContent='bella · ask anything';e.querySelector('.copy h2').textContent='Ask Bella anything.';e.querySelector('.addbtn .txt').textContent='ask Bella free for 7 days';e.querySelector('.addbtn').dataset.offer='trial';}return e;}
 var endIO=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){endIO.unobserve(x.target);addBatch();}});},{root:feed,threshold:.5});
-function addBatch(){for(var i=0;i<4;i++){var e=tipScene();feed.appendChild(e);scenes.push(e);io.observe(e);[].forEach.call(e.querySelectorAll('.addbtn'),wireAdd);}endIO.observe(scenes[scenes.length-2]);}
+/* QA Dec 12: the feed ends at the finale. Tips go before it, one pass through the stops, no repeats. */
+function rescan(){scenes.length=0;[].forEach.call(feed.querySelectorAll('section.scene'),function(e){scenes.push(e);});}
+function addBatch(){var fin=document.getElementById('finale'),last=null;for(var i=0;i<4&&feedN<STOPS.length;i++){var e=tipScene();if(fin&&fin.parentNode===feed)feed.insertBefore(e,fin);else feed.appendChild(e);io.observe(e);[].forEach.call(e.querySelectorAll('.addbtn'),wireAdd);last=e;}rescan();if(last&&feedN<STOPS.length)endIO.observe(last);}
 F.moon='<svg viewBox="0 0 100 100"><path d="M64 12a40 40 0 1 0 26 66A34 34 0 0 1 64 12z" fill="#F6D58A"/></svg>';
 F.heart='<svg viewBox="0 0 100 100"><path d="M50 86S12 62 12 36a20 20 0 0 1 38-8 20 20 0 0 1 38 8c0 26-38 50-38 50z" fill="#E5588A"/></svg>';
 F.sprout='<svg viewBox="0 0 100 100"><path d="M50 90V50" stroke="#4F8A2C" stroke-width="6" stroke-linecap="round"/><path d="M50 56C30 56 18 44 16 28c20-2 32 8 34 28z" fill="#6FB23A"/><path d="M50 46C66 46 78 36 82 20c-18-2-30 8-32 26z" fill="#86C94A"/></svg>';
@@ -663,7 +665,7 @@ document.getElementById('skip').onclick=function(){ME.s='all';seasonBtns.forEach
 
 function applyTrack(){var t=TR[ME.s];if(!t)return;applySeason();
  t.o.forEach(function(n){var e=document.querySelector('section[data-n="'+n+'"]');if(e)feed.appendChild(e);});
- [].forEach.call(document.querySelectorAll('section[data-n="tip"]'),function(e){feed.appendChild(e);});
+ var fin=document.getElementById('finale');[].forEach.call(document.querySelectorAll('section[data-n="tip"]'),function(e){if(fin&&fin.parentNode===feed)feed.insertBefore(e,fin);else feed.appendChild(e);});
  scenes.length=0;[].forEach.call(feed.querySelectorAll('section.scene'),function(e){scenes.push(e);});
  var m=document.querySelector('[data-n="meme"]'),q=m.querySelectorAll('.mq');m.querySelector('.mm .mono').textContent=t.me[0];q[0].textContent=t.me[1];q[1].textContent=t.me[2];q[2].textContent=t.me[3];m.querySelector('.copy h2').textContent=t.me[4];
  var tx=document.querySelectorAll('svg.prod text');if(tx[1]){tx[0].textContent=t.sc[0];tx[1].textContent=t.sc[1];}
