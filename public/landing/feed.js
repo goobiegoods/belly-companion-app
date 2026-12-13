@@ -125,7 +125,7 @@ car.innerHTML=REM.map(function(r,k){var grad='linear-gradient(90deg,'+r.c[0]+','
   :'<i class="v" style="height:112px;background:'+grad+';animation-delay:-'+k+'s"></i>';
  return '<div class="card'+(k===0?' on':'')+'" data-k="'+k+'"><div class="bot">'+vials+'</div><span class="mono">'+(r.kit?'bella recommends':'single remedy')+'</span><p class="n">'+r.n+'</p><p class="f">'+r.f+'</p><span class="p">'+r.p+'</span></div>';}).join('');
 var cards=[].slice.call(car.children);
-function pickRem(k){remSel=k;cards.forEach(function(c,j){c.classList.toggle('on',j===k);});var s=document.querySelector('[data-offer="rem"]');if(!s.classList.contains('done'))remtxt.textContent=/^\$/.test(REM[k].p)?'slide to add · '+REM[k].p:'slide to shop on Amazon ↗';}
+function pickRem(k){remSel=k;cards.forEach(function(c,j){c.classList.toggle('on',j===k);});var s=document.querySelector('[data-offer="rem"]');var buy=/^\$/.test(REM[k].p),th=s.querySelector('.thumb');if(th)th.setAttribute('aria-label',buy?'Add '+REM[k].n+' · '+REM[k].p:'Shop '+REM[k].n+' on Amazon');if(!s.classList.contains('done'))remtxt.textContent=buy?'slide to add · '+REM[k].p:'slide to shop on Amazon ↗';}
 function nearest(){var mid=car.scrollLeft+car.clientWidth/2,best=0,bd=1e9;cards.forEach(function(c,j){var d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j;}});if(best!==remSel||!cards[best].classList.contains('on'))pickRem(best);}
 var rt;car.addEventListener('scroll',function(){clearTimeout(rt);rt=setTimeout(nearest,60);});
 function centerFirst(){car.scrollLeft=cards[0].offsetLeft-(car.clientWidth-cards[0].offsetWidth)/2;pickRem(0);}
