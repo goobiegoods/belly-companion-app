@@ -134,7 +134,16 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
         await dbUpdate(`social_posts?id=eq.${encodeURIComponent(post.id)}`, { fb_post_id: existing, updated_at: new Date().toISOString() });
       }
     }
-    if (wantFb && !post.fb_post_id && !patch.fb_post_id) {
+    if (wantFb && !post.fb_post_id && !patch.fb_post_id && post.status === 'processing') {
+      // A row left "processing" with no Facebook id timed out mid-post. Not finding it yet is not proof it never
+      // went out (a video can still be processing), so never re-post: wait, then hand it to a person.
+      const since = Date.parse(post.scheduled_at ?? '') || 0;
+      if (since && Date.now() - since > IG_STUCK_HOURS * 3600_000) {
+        throw new MetaError(`outcome unknown after a timeout; check the Page by hand before re-posting`);
+      }
+      pending = true;
+    }
+    if (wantFb && !post.fb_post_id && !patch.fb_post_id && !pending) {
       let r: any;
       if (post.media_type === 'image' && post.media_url) {
         r = await graph(`/${a.pageId}/photos`, { method: 'POST', token: a.pageToken, params: { url: post.media_url, caption: post.caption } });
