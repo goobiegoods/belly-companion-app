@@ -128,3 +128,5 @@ h2{font:500 clamp(36px,7vw,58px)/1.02 Fraunces,serif;letter-spacing:-.015em;marg
 .pg-l .big{top:auto;bottom:.55em;right:.15em;font-size:9em;-webkit-text-stroke:1px #F2B64740}
 .pg-l .mini{flex-wrap:nowrap;gap:.2em}.pg-l .mini i{width:.44em;height:.44em;flex:none}
 .pg-l .quote p{font-size:1.45em}
+
+.top .home{font:500 14px Inter,sans-serif;font-style:normal;letter-spacing:.01em}

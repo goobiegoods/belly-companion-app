@@ -163,7 +163,6 @@
   }
   function uid(p) { return p + '_' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
 
-  var BONUS_KEY = 'belly_bonus_v1';
   window.BellyFunnel = {
     variant: VARIANT,
     ready: cfgReady,
@@ -171,21 +170,12 @@
     email: function () { return ls.get('belly_email') || ''; },
     track: ph,
     pixel: pixel,
-    /** Called once when the finale timer starts. Server signs the window. */
-    bonusStart: function () {
-      var cur = null; try { cur = JSON.parse(ls.get(BONUS_KEY) || 'null'); } catch (e) {}
-      if (cur && cur.token) return; // never extend an existing window
-      post('/api/funnel-bonus', { anonId: ANON }).then(function (r) {
-        if (r && r.token) ls.set(BONUS_KEY, JSON.stringify({ token: r.token, exp: r.exp }));
-      });
-    },
     checkout: function (plan, email, extraWaitlist) {
       ls.set('belly_email', email);
       if (extraWaitlist && extraWaitlist.length) this.waitlist(extraWaitlist, email).catch(function () {});
-      var tok = null; try { tok = (JSON.parse(ls.get(BONUS_KEY) || 'null') || {}).token || null; } catch (e) {}
       ph('funnel_checkout_submit', { offer: plan });
       return post('/api/funnel-checkout', {
-        offer: plan, email: email, variant: VARIANT, bonusToken: plan === 'bonus' ? tok : null,
+        offer: plan, email: email, variant: VARIANT,
         stage: t, anonId: ANON, fbp: fbp(), fbc: fbc(), gpc: GPC, attr: attr()
       }).then(function (r) {
         if (r && r.url) pixel('InitiateCheckout', { currency: 'USD', value: 0 }, r.eventId);

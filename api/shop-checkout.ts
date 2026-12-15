@@ -23,18 +23,7 @@ import {
 type Sku = { name: string; desc: string; cents: number };
 
 export const TEA_CENTS = 9900; // every mason jar tea ships with 2 tea cups
-const ELIXIRS: Record<string, Sku> = {
-  golden_elixir: {
-    name: 'Golden Elixir',
-    desc: 'Raw honey, turmeric, ginger, lemon zest, a pinch of salt and black pepper. Turmeric-forward. 4 oz jar.',
-    cents: 3400,
-  },
-  ginger_zest_elixir: {
-    name: 'Ginger Zest Elixir',
-    desc: 'Raw honey, ginger, lemon zest, turmeric, a pinch of salt and black pepper. Bright and gingery. 4 oz jar.',
-    cents: 3400,
-  },
-};
+// The honey elixirs (golden_elixir, ginger_zest_elixir) are off sale: their skus are refused below.
 
 function cleanName(v: unknown): string | null {
   if (typeof v !== 'string') return null;
@@ -43,7 +32,6 @@ function cleanName(v: unknown): string | null {
 }
 
 function resolve(sku: string, name: unknown): Sku | null {
-  if (ELIXIRS[sku]) return ELIXIRS[sku];
   if (sku === 'tea') {
     const n = cleanName(name);
     if (!n) return null;

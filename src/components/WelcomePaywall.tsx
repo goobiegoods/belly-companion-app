@@ -26,7 +26,7 @@ function startCheckout(plan: Plan) {
 }
 
 const BENEFITS: { label: string; icon: JSX.Element }[] = [
-  { label: "Unlimited Belly AI", icon: <Sparkles size={15} /> },
+  { label: "Unlimited Ask Bella", icon: <Sparkles size={15} /> },
   { label: "Unlimited Belly Lens", icon: <ScanLine size={15} /> },
   { label: "Courses", icon: <GraduationCap size={15} /> },
   { label: "Recipes", icon: <ChefHat size={15} /> },

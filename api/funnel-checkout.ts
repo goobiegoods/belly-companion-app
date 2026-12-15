@@ -8,7 +8,6 @@ import {
   cleanToken,
   checkoutAllowed,
   ensurePrice,
-  verifyBonus,
   findUserIdByEmail,
   subscriptionHistory,
   originAllowed,
@@ -24,8 +23,10 @@ import {
 
 /**
  * Guest checkout for the landing funnel.
- * Client sends: { offer: 'trial'|'bonus'|'year'|'notrial', email, variant,
- *                 bonusToken?, stage?, anonId?, fbp?, fbc?, gpc? }
+ * Client sends: { offer: 'trial'|'year'|'notrial', email, variant,
+ *                 stage?, anonId?, fbp?, fbc?, gpc? }
+ * One offer: 7 days free, then $89 a year. The old 14-day 'bonus' offer is gone;
+ * a cached page that still sends it gets the same 7-day trial.
  * Server decides price + trial length. Returns { url } (Stripe-hosted page)
  * or { error, code } for the sheet to explain.
  */
@@ -44,7 +45,7 @@ export default async function handler(req: Request) {
   if (!email) return fjson({ error: 'Enter a valid email.', code: 'email' }, 400);
   if (limited(`coe:${email}`, 5)) return fjson({ error: 'Too many tries — wait a minute.', code: 'rate' }, 429);
 
-  const offer = ['trial', 'bonus', 'year', 'notrial'].includes(String(body.offer)) ? String(body.offer) : 'trial';
+  const offer = ['trial', 'year', 'notrial'].includes(String(body.offer)) ? String(body.offer) : 'trial';
   const variant = variantFor(body.variant);
   const stage = cleanStage(body.stage);
   const anonId = cleanToken(body.anonId, 64);
@@ -57,15 +58,7 @@ export default async function handler(req: Request) {
   try {
     // ---- eligibility (server-side only) ----
     let trialDays = variant.trialDays;
-    let ebook = false;
-    if (offer === 'bonus') {
-      if (await verifyBonus(body.bonusToken)) {
-        trialDays = variant.bonusTrialDays;
-        ebook = variant.bonusEbook;
-      } else {
-        return fjson({ error: 'That bonus has ended — your founding price is still here.', code: 'bonus_expired' }, 409);
-      }
-    }
+    const ebook = false;
 
     let customer: string | null = null;
     const userId = await findUserIdByEmail(email);
@@ -82,10 +75,7 @@ export default async function handler(req: Request) {
       }
       customer = hist.customerId;
     }
-    if (offer === 'notrial') {
-      trialDays = 0;
-      ebook = false;
-    }
+    if (offer === 'notrial') trialDays = 0;
 
     const priceId = await ensurePrice(variant);
     const base = landingUrl(req);
@@ -106,7 +96,7 @@ export default async function handler(req: Request) {
       billing_address_collection: 'auto',
       success_url: `${base}/landing/welcome.html?sid={CHECKOUT_SESSION_ID}&k=${trialDays > 0 ? 't' : 'p'}`,
       // Back to the same path + offer screen (funnel.js strips these before any pixel loads).
-      cancel_url: `${base}/start?${stage ? `t=${stage}&` : ''}s=${offer === 'bonus' ? 'finale' : 'offer'}&v=${variant.code}&checkout=cancelled`,
+      cancel_url: `${base}/start?${stage ? `t=${stage}&` : ''}s=offer&v=${variant.code}&checkout=cancelled`,
       metadata: { source: 'funnel', variant: variant.code, offer, ...(userId ? { userId } : {}), ...cleanAttr(body.attr) },
       // Expire unfinished checkouts after 2 hours so the one-time reminder email goes out the same day.
       expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,

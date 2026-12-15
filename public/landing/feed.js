@@ -1,4 +1,4 @@
-/* Generated from belly-feed-deploy.html by scripts/build-landing.py — do not edit by hand. */
+/* Source of truth (build-landing.py is retired, see LAUNCH-NOTES.md). Edit here. */
 (function(){
 var feed=document.getElementById('feed'),scenes=[].slice.call(document.querySelectorAll('.scene')),bars=[].slice.call(document.querySelectorAll('.bars i'));
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,active=0,activeN='bella';
@@ -7,7 +7,7 @@ function qp(k){var I=window.__BELLY_INIT||{};if(I[k])return I[k];var v=new URLSe
  var T=['pregnant','trying','postpartum','little'];for(var i=0;i<HP.length;i++){if(k==='t'&&T.indexOf(HP[i])>=0)return HP[i];if(k==='s'&&T.indexOf(HP[i])<0&&HP[i])return HP[i];}return null;}
 /* edit these three once prices are set */
 /* Shop prices. Server (api/shop-checkout.ts) is the source of truth for what is charged. */
-var PRICES={tea:'$99',herbs:'$34',book:'$19',calm:'$99',pick:'$99'};
+var PRICES={tea:'$99',book:'$19',calm:'$99',pick:'$99'};
 [].forEach.call(document.querySelectorAll('[data-price]'),function(e){e.textContent=PRICES[e.dataset.price];});
 document.getElementById('join').onclick=function(){var ys=document.querySelector('.slide[data-offer="year"]');
  if(scr1&&scr1.revealed&&!ys.classList.contains('done')){openS(OFFERS.year(),ys);return;}
@@ -15,9 +15,18 @@ document.getElementById('join').onclick=function(){var ys=document.querySelector
 
 /* ---------- personalization ---------- */
 var ME={s:null,w:20};
+/* Keep her place (teardown #1): season, week, scratched price and the screen she was on are kept for this tab,
+   so Back from The First 30 (or a reload) lands where she left off. A ?s= deep link still wins. */
+var PKEY='belly_place_v1',placeOn=false,SAVED=null;
+try{SAVED=JSON.parse(sessionStorage.getItem(PKEY)||'null');}catch(e){}
+if(SAVED&&SAVED.w>=4&&SAVED.w<=40)ME.w=+SAVED.w;
+function placeSave(){if(!placeOn)return;try{sessionStorage.setItem(PKEY,JSON.stringify({s:ME.s,w:ME.w,i:Math.max(0,active),r:!!(typeof scr1!=='undefined'&&scr1.revealed)}));
+ if(['pregnant','trying','postpartum','little'].indexOf(ME.s)>=0)sessionStorage.setItem('belly_t',ME.s);}catch(e){}}
+addEventListener('pagehide',placeSave);
 var seasonBtns=[].slice.call(document.querySelectorAll('.seasons button')),wkpick=document.getElementById('wkpick'),wkin=document.getElementById('wkin'),wkout=document.getElementById('wkout'),go=document.getElementById('go');
 seasonBtns.forEach(function(b){b.onclick=function(){seasonBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});ME.s=b.dataset.s;wkpick.classList.toggle('on',ME.s==='pregnant');go.classList.add('on');if(go.textContent==='Pick one above first')go.textContent='Show me my Belly';chatRun=false;};});
-wkin.oninput=function(){ME.w=+wkin.value;wkout.textContent='week '+ME.w;};
+wkin.value=ME.w;wkout.textContent='week '+ME.w;
+wkin.oninput=function(){ME.w=+wkin.value;wkout.textContent='week '+ME.w;placeSave();};
 go.onclick=function(){applySeason();
  scenes[1].scrollIntoView({behavior:'smooth'});};
 
@@ -114,18 +123,16 @@ borb.addEventListener('click',function(){
 });
 
 /* ---------- 5 · apothecary ---------- */
-var REM=[{n:"First Trimester Kit",f:"Nux Vomica 30c · Sepia 30c · Ginger Blend Tea",p:"on Amazon",kit:true,c:["#8a3a12","#c2561f"]},
-{n:"Nux Vomica 30c",f:"Traditionally used to support digestive comfort",p:"on Amazon",c:["#6a2a12","#c2561f"]},
-{n:"Sepia 30c",f:"Traditionally used to support steady energy and mood",p:"on Amazon",c:["#5b1d3c","#a3386a"]},
-{n:"Pulsatilla 30c",f:"Traditionally used to support emotional balance",p:"on Amazon",c:["#1f5c56","#2C9C8F"]},
-{n:"Chamomilla 30c",f:"Traditionally used to support rest",p:"on Amazon",c:["#7a5410","#d69a2a"]}];
+var REM=[{n:"Nux Vomica 30c",f:"Traditionally used to support digestive comfort",c:["#6a2a12","#c2561f"]},
+{n:"Sepia 30c",f:"Traditionally used to support steady energy and mood",c:["#5b1d3c","#a3386a"]},
+{n:"Pulsatilla 30c",f:"Traditionally used to support emotional balance",c:["#1f5c56","#2C9C8F"]},
+{n:"Chamomilla 30c",f:"Traditionally used to support rest",c:["#7a5410","#d69a2a"]}];
+/* Every card here is a 30c remedy sold on Amazon (affiliate), with the disclosure on the card. Belly's own teas sell in their own section, never on this shelf. */
+function remCard(r,k){return '<div class="card'+(k===0?' on':'')+'" data-k="'+k+'"><div class="bot"><i class="v" style="height:112px;background:linear-gradient(90deg,'+r.c[0]+','+r.c[1]+' 45%,'+r.c[0]+');animation-delay:-'+k+'s"></i></div><span class="mono">single remedy</span><p class="n">'+r.n+'</p><p class="f">'+r.f+'</p><span class="p">on Amazon</span><span class="aff">affiliate link · Belly earns from qualifying purchases</span></div>';}
 var car=document.getElementById('car'),remtxt=document.getElementById('remtxt'),remSel=0;
-car.innerHTML=REM.map(function(r,k){var grad='linear-gradient(90deg,'+r.c[0]+','+r.c[1]+' 45%,'+r.c[0]+')';
- var vials=r.kit?'<i class="v" style="height:92px;background:linear-gradient(90deg,#6a2a12,#c2561f 45%,#6a2a12)"></i><i class="v" style="height:110px;background:linear-gradient(90deg,#5b1d3c,#a3386a 45%,#5b1d3c);animation-delay:-2s"></i><i class="v" style="height:74px;width:54px;border-radius:8px;background:linear-gradient(90deg,#DCC29F,#F4E2C8 50%,#CDB594);animation-delay:-4s"></i>'
-  :'<i class="v" style="height:112px;background:'+grad+';animation-delay:-'+k+'s"></i>';
- return '<div class="card'+(k===0?' on':'')+'" data-k="'+k+'"><div class="bot">'+vials+'</div><span class="mono">'+(r.kit?'bella recommends':'single remedy')+'</span><p class="n">'+r.n+'</p><p class="f">'+r.f+'</p><span class="p">'+r.p+'</span></div>';}).join('');
+car.innerHTML=REM.map(remCard).join('');
 var cards=[].slice.call(car.children);
-function pickRem(k){remSel=k;cards.forEach(function(c,j){c.classList.toggle('on',j===k);});var s=document.querySelector('[data-offer="rem"]');var buy=/^\$/.test(REM[k].p),th=s.querySelector('.thumb');if(th)th.setAttribute('aria-label',buy?'Add '+REM[k].n+' · '+REM[k].p:'Shop '+REM[k].n+' on Amazon');if(!s.classList.contains('done'))remtxt.textContent=buy?'slide to add · '+REM[k].p:'slide to shop on Amazon ↗';}
+function pickRem(k){remSel=k;cards.forEach(function(c,j){c.classList.toggle('on',j===k);});var s=document.querySelector('[data-offer="rem"]'),th=s.querySelector('.thumb');if(th)th.setAttribute('aria-label','Shop '+REM[k].n+' on Amazon (affiliate link)');if(!s.classList.contains('done'))remtxt.textContent='slide to shop on Amazon';}
 function nearest(){var mid=car.scrollLeft+car.clientWidth/2,best=0,bd=1e9;cards.forEach(function(c,j){var d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j;}});if(best!==remSel||!cards[best].classList.contains('on'))pickRem(best);}
 var rt;car.addEventListener('scroll',function(){clearTimeout(rt);rt=setTimeout(nearest,60);});
 function centerFirst(){car.scrollLeft=cards[0].offsetLeft-(car.clientWidth-cards[0].offsetWidth)/2;pickRem(0);}
@@ -165,14 +172,10 @@ function mkJar(big){var id=big?'herbs2':'herbs1',t=big?['#7C8A42','#3F4B20']:['#
  var cup=big?'':'<g transform="translate(176 242)"><ellipse cx="26" cy="43" rx="34" ry="5" fill="#E8DCC8"/><g class="steam"><path d="M14 -8c-6 -10 6 -18 0 -30"/><path d="M26 -6c-6 -10 6 -18 0 -30"/><path d="M38 -8c-6 -10 6 -18 0 -30"/></g><path d="M0 0h52v14c0 18-12 28-26 28S0 32 0 14z" fill="#F4ECE0"/><path d="M0 0h10v14c0 14 4 24 12 28S0 32 0 14z" fill="rgba(0,0,0,.08)"/><path d="M7 10v14" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/><path d="M52 6c14 0 14 18 0 18" stroke="#F4ECE0" stroke-width="5" fill="none"/><ellipse cx="26" cy="2" rx="24" ry="5" fill="#9A5A22"/><g class="eye"><circle cx="18" cy="17" r="2.4" fill="#3A1A38"/></g><g class="eye"><circle cx="34" cy="17" r="2.4" fill="#3A1A38"/></g><path d="M22 23q4 4 8 0" stroke="#3A1A38" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="23" rx="4" ry="2.2" fill="#E98AA6" opacity=".6"/><ellipse cx="40" cy="23" rx="4" ry="2.2" fill="#E98AA6" opacity=".6"/><path class="heartsteam" d="M26 -30c-3-5-10-3-9 2 1 4 9 9 9 9s8-5 9-9c1-5-6-7-9-2z" fill="#E98AA6"/></g>';
  return '<svg viewBox="0 0 240 310" aria-hidden="true"><defs><linearGradient id="lg'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#8A7448"/><stop offset=".2" stop-color="#F1E2B2"/><stop offset=".45" stop-color="#B99B5C"/><stop offset=".7" stop-color="#F6E9C2"/><stop offset="1" stop-color="#7C6A42"/></linearGradient><linearGradient id="gl'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".12" stop-color="#fff" stop-opacity=".05"/><stop offset=".88" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/></linearGradient><linearGradient id="tc'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+t[0]+'"/><stop offset="1" stop-color="'+t[1]+'"/></linearGradient><linearGradient id="kr'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#C9AA7C"/><stop offset=".5" stop-color="#E3C99B"/><stop offset="1" stop-color="#BFA070"/></linearGradient><linearGradient id="ed'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><clipPath id="cp'+id+'"><path d="'+B+'"/></clipPath></defs><ellipse cx="120" cy="284" rx="88" ry="9" fill="rgba(0,0,0,.5)"/><ellipse cx="120" cy="286" rx="66" ry="6" fill="rgba('+(big?'160,180,80':'232,150,60')+',.3)"/><g clip-path="url(#cp'+id+')"><rect x="40" y="'+fy+'" width="160" height="170" fill="url(#tc'+id+')"/><ellipse cx="120" cy="'+fy+'" rx="72" ry="7" fill="rgba(255,235,190,.25)"/><g id="'+id+'"></g></g><path d="'+B+'" fill="url(#gl'+id+')" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/><path d="M60 130V250" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".22"/><path d="M72 120V150" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".4"/><path d="M181 132V248" stroke="#fff" stroke-width="2" opacity=".16"/><path d="M76 90C74 104 62 110 58 124" stroke="#fff" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/><path d="M72 80H168M72 86H168" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/><rect x="76" y="170" width="88" height="64" rx="4" fill="url(#kr'+id+')"/><rect x="76" y="170" width="88" height="64" rx="4" fill="url(#ed'+id+')"/><text x="120" y="196" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="22" fill="#4A1730">belly</text><text x="120" y="211" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" letter-spacing="1.6" fill="#6B2331">'+(big?'LOOSE LEAF':'EVERYDAY TEA')+'</text><path d="M98 217H142" stroke="#6B2331" stroke-width=".8"/><text x="120" y="227" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="5.5" fill="#6B2331">'+(big?'HAND-BLENDED':'30 CUPS')+'</text>'+(big?'<g transform="translate(0 -30)"><g class="lidfloat">'+lidSvg(id)+'</g></g><g id="herbs2f"></g>':lidSvg(id)+'<path d="M68 90Q120 100 172 90" stroke="#E9DCC0" stroke-width="3" fill="none"/><path d="M120 96c-10 6-18 14-14 22M120 96c10 6 18 14 14 22" stroke="#E9DCC0" stroke-width="2.4" fill="none" stroke-linecap="round"/>')+cup+'</svg>';}
 var jst=document.querySelectorAll('.jarstage');if(jst[0])jst[0].innerHTML=mkJar(false);if(jst[1])jst[1].innerHTML=mkJar(true);
-fillJar('herbs1',90,128,268);fillJar('herbs2',100,170,268);
-[].forEach.call(document.querySelectorAll('[data-n="jar"],[data-n="herbs"],[data-n="shelf"]'),function(sc){var b=document.createElement('div');b.className='bokeh';sc.insertBefore(b,sc.firstChild);});
+fillJar('herbs1',90,128,268);
+[].forEach.call(document.querySelectorAll('[data-n="jar"],[data-n="shelf"]'),function(sc){var b=document.createElement('div');b.className='bokeh';sc.insertBefore(b,sc.firstChild);});
 var LOT='<svg class="prod" viewBox="0 0 100 214" aria-hidden="true"><defs><linearGradient id="bo" x1="0" x2="1"><stop offset="0" stop-color="#CFC7B8"/><stop offset=".18" stop-color="#F6F1E8"/><stop offset=".55" stop-color="#EDE6DA"/><stop offset="1" stop-color="#B9B0A0"/></linearGradient><linearGradient id="lb" x1="0" x2="1"><stop offset="0" stop-color="#9FB59A"/><stop offset=".3" stop-color="#C9D8C2"/><stop offset=".7" stop-color="#B7C9B0"/><stop offset="1" stop-color="#86A082"/></linearGradient><linearGradient id="pm" x1="0" x2="1"><stop offset="0" stop-color="#9C8452"/><stop offset=".35" stop-color="#F0DFA6"/><stop offset="1" stop-color="#8A7444"/></linearGradient><linearGradient id="cy" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".14" stop-color="#fff" stop-opacity=".35"/><stop offset=".26" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><ellipse cx="50" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.55)"/><path d="M36 8h26q8 0 8 6v3H36z" fill="url(#pm)"/><rect x="44" y="17" width="10" height="24" fill="url(#pm)"/><rect x="35" y="40" width="30" height="14" rx="3" fill="url(#pm)"/><path d="M26 66C26 57 34 54 50 54S74 57 74 66V72H26Z" fill="url(#bo)"/><rect x="20" y="64" width="60" height="142" rx="16" fill="url(#bo)"/><rect x="22" y="96" width="56" height="92" rx="3" fill="url(#lb)"/><rect class="hl" x="31" y="144.6" width="38" height="5.4" rx="1" fill="#E8622E"/><rect class="hl h2" x="31" y="149.8" width="38" height="5.4" rx="1" fill="#E8622E"/><g font-family="JetBrains Mono,monospace" fill="#2F3F2C" text-anchor="middle"><text x="50" y="112" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="9">lavender calm</text><text x="50" y="121" font-size="4" letter-spacing=".8">BABY LOTION · 8 FL OZ</text><text x="50" y="132" font-size="3">INGREDIENTS</text><text x="50" y="139" font-size="3.3">Aqua, Glycerin, Shea Butter, Oat</text><text x="50" y="144" font-size="3.3">Extract, Cetearyl Alcohol,</text><text x="50" y="149" font-size="3.3">Phenoxyethanol,</text><text x="50" y="154" font-size="3.3">Parfum (Fragrance),</text><text x="50" y="159" font-size="3.3">Tocopherol, Citric Acid.</text></g><rect x="20" y="54" width="60" height="152" rx="16" fill="url(#cy)"/><rect x="27" y="70" width="4" height="120" rx="2" fill="#fff" opacity=".35"/></svg>';
 var oldp=document.querySelector('svg.prod');if(oldp)oldp.outerHTML=LOT;
-(function(){var g=document.getElementById('herbs2f');if(!g)return;var h='';
- for(var i=0;i<16;i++){var x=70+Math.random()*80;
-  h+='<g transform="translate('+x.toFixed(1)+' 20)"><g class="fall" style="--d:'+(2.6+Math.random()*2).toFixed(1)+'s;--dl:-'+(Math.random()*4).toFixed(1)+'s;--tx:'+(Math.random()*30-15).toFixed(0)+'px;--r:'+Math.floor(Math.random()*360)+'deg">'+herbShape()+'</g></g>';}
- g.innerHTML=h;})();
 
 /* ---------- scan ---------- */
 var vf=document.getElementById('vf'),scoreEl=document.getElementById('score'),scanT=[];
@@ -222,58 +225,18 @@ function makeScratch(card,cv,title,sub,onReveal){var me={ready:false,revealed:fa
  return me;}
 
 var scr1=makeScratch(document.getElementById('scard'),document.getElementById('scratch'),'scratch for your founding price','R U B   W I T H   Y O U R   F I N G E R',function(){
- var ys=document.querySelector('.slide[data-offer="year"]');ys.classList.remove('locked');ys.querySelector('.txt').textContent='slide to start 7 days free';document.getElementById('reveal').style.visibility='hidden';});
+ document.getElementById('reveal').style.visibility='hidden';placeSave();});
 document.getElementById('reveal').onclick=function(){scr1.init();scr1.reveal();};
 
-/* ---------- finale: fireworks + a real 5-minute bonus ---------- */
-var FKEY='belly_finale_v1',FDUR=5*60*1000,fT=null;
-function fget(){try{return JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){return null;}}
-function fset(v){try{localStorage.setItem(FKEY,JSON.stringify(v));}catch(e){}}
-var fstate=fget();
-var scard2=document.getElementById('scard2'),fslide=document.getElementById('fslide'),ftimer=document.getElementById('ftimer'),fclock=document.getElementById('fclock'),fbar=document.getElementById('fbar');
-function fExpire(){clearInterval(fT);fT=null;ftimer.classList.remove('on');scard2.classList.add('isexp');
- document.getElementById('fh').textContent='Thank you for staying.';
- document.getElementById('fsub').textContent='The bonus ended, but your founding price hasn\'t: 7 days free, then $89 a year.';
- 
- if(!fslide.classList.contains('done')){fslide.dataset.offer='year';fslide.classList.remove('locked');fslide.querySelector('.txt').textContent='slide to start 7 days free';fslide._reset&&fslide._reset();}
- document.getElementById('reveal2').style.visibility='hidden';updGift();}
-function fTick(){var st=fget()||fstate;var left=st?st.exp-Date.now():0;
- if(left<=0){fExpire();return;}
- var m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);fclock.textContent=m+':'+(sec<10?'0':'')+sec;
- fbar.style.transform='scaleX('+(left/FDUR).toFixed(4)+')';ftimer.classList.toggle('low',left<60000);}
-function fStart(){if(window.BellyFunnel)BellyFunnel.bonusStart();ftimer.classList.add('on');fTick();clearInterval(fT);fT=setInterval(fTick,1000);
- if(!fslide.classList.contains('done')){fslide.classList.remove('locked');fslide.querySelector('.txt').textContent='slide to claim 14 days free';}
- document.getElementById('fsub').textContent='14 days free instead of 7. Then $89 a year, founding price.';
- document.getElementById('reveal2').style.visibility='hidden';}
-var scr2=makeScratch(scard2,document.getElementById('scratch2'),'scratch for a thank-you','F O R   S T A Y I N G   T I L L   T H E   E N D',function(silent){
- if(!fstate){fstate={exp:Date.now()+FDUR};fset(fstate);}
- if(!silent)fireworks();fStart();});
-document.getElementById('reveal2').onclick=function(){scr2.init();scr2.reveal();};
-function initFinale(){if(fstate){scr2.reveal(true);return;}scr2.init();}
-if(fstate){scr2.revealed=false;scr2.reveal(true);if(fstate.exp<=Date.now())fExpire();}
-
-function fireworks(){var c=document.getElementById('fw'),x=c.getContext('2d'),d=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;
- c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
- var cols=['#F2B647','#E8622E','#B5386B','#2C9C8F','#FBEEE0','#FFE9B0'],rk=[],pt=[],t0=performance.now(),N=reduce?2:9;
- for(var i=0;i<N;i++)rk.push({at:i*(reduce?0:300)+Math.random()*140,x:W*(.15+Math.random()*.7),y:H+10,ty:H*(.14+Math.random()*.3),vy:0,live:false,done:false,col:cols[i%cols.length]});
- if(navigator.vibrate)navigator.vibrate([20,60,20,60,30]);
- (function f(now){var el=now-t0;x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.14)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
-  rk.forEach(function(r){if(r.done||el<r.at)return;if(!r.live){r.live=true;r.vy=-(Math.sqrt(2*0.24*(H-r.ty))+.5);}
-   r.y+=r.vy;r.vy+=0.24;x.fillStyle='#FFE9B0';x.beginPath();x.arc(r.x,r.y,2.2,0,6.29);x.fill();
-   if(r.vy>=-.4){r.done=true;var n=reduce?30:96;for(var k=0;k<n;k++){var a=k/n*6.283+Math.random()*.1,sp=1.6+Math.random()*4.4;pt.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:Math.random()<.25?'#FBEEE0':r.col});}}});
-  pt.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+.055;p.l-=.0105;if(p.l>0){x.globalAlpha=Math.max(0,p.l)*.35;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,5.5,0,6.29);x.fill();x.globalAlpha=Math.max(0,p.l);x.beginPath();x.arc(p.x,p.y,2.4,0,6.29);x.fill();}});
-  x.globalAlpha=1;pt=pt.filter(function(p){return p.l>0;});
-  if(el<5200||pt.length)requestAnimationFrame(f);else x.clearRect(0,0,W,H);})(t0);}
-
 /* ---------- video slots: paste clip URLs (e.g. Higgsfield exports) to replace illustrations ---------- */
-var VIDEO={scan:'',jar:'',herbs:'',breathe:''};
+var VIDEO={scan:'',jar:'',breathe:''};
 Object.keys(VIDEO).forEach(function(k){if(!VIDEO[k])return;var sc=document.querySelector('[data-n="'+k+'"] .visual');if(!sc)return;
  var v=document.createElement('video');v.className='vslot';v.src=VIDEO[k];v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';
  sc.innerHTML='';sc.style.borderRadius='28px';sc.style.overflow='hidden';sc.appendChild(v);});
 function playVideos(n){[].forEach.call(document.querySelectorAll('video.vslot'),function(v){var mine=v.closest('[data-n="'+n+'"]');if(mine){v.play().catch(function(){});}else v.pause();});}
 
 /* ---------- scene tracking ---------- */
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;activeN=e.target.dataset.n;active=scenes.indexOf(e.target);updGift();
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;activeN=e.target.dataset.n;active=scenes.indexOf(e.target);updGift();placeSave();
  bars.forEach(function(b,k){b.classList.toggle('seen',k<=active);});
  playVideos(activeN);onScene(activeN);
  if(activeN==='bella')runChat();
@@ -281,7 +244,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInte
  if(activeN==='glow')startAuto();else stopAuto();
  if(activeN==='breathe')startBreath();else stopBreath();
  if(activeN==='offer')scr1.init();
- if(activeN==='finale')initFinale();
  if(activeN==='shelf'&&!car._c){car._c=1;centerFirst();}
 });},{root:feed,threshold:.6});
 scenes.forEach(function(s){io.observe(s);});
@@ -291,7 +253,6 @@ scenes.forEach(function(s){io.observe(s);});
 var BF=window.BellyFunnel||{track:function(){},email:function(){return '';},isTestMode:function(){return true;}};
 function slug(s){return String(s).toLowerCase().replace(/&amp;|&/g,'and').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'item';}
 var T7='Free for 7 days, then $89/year. Renews automatically every year until you cancel. Cancel anytime before your trial ends and you won’t be charged.';
-var T14='Free for 14 days, then $89/year. Renews automatically every year until you cancel. Cancel anytime before your trial ends and you won’t be charged.';
 var TN='$89 today, then $89 every year. Renews automatically until you cancel. Cancel anytime.';
 var TW='Sold out for now. We’ll email you when it’s available. No spam.';
 function SOLD(key,item,done){return{soldout:true,key:key,item:item,price:'sold out',ship:false,terms:TW,done:done||"We'll let you know"};}
@@ -300,23 +261,14 @@ function amzURL(n){var k=String(n).toLowerCase(),a=null;Object.keys(AMZ).forEach
  return a?'https://www.amazon.com/dp/'+a+'?tag=meetbelly-20':'https://www.amazon.com/s?k='+encodeURIComponent('Boiron '+(/kit/i.test(n)?'Nux Vomica Sepia 30c':n))+'&tag=meetbelly-20';}
 function AMAZON(n){BF.track('affiliate_click',{product:slug(n),merchant:'amazon'});var u=amzURL(n),w=window.open(u,'_blank');if(w){try{w.opener=null;}catch(e){}}else location.href=u;return null;}
 function TEA(n){n=String(n).replace(/&amp;/g,'&');return{shop:true,sku:'tea',name:n,item:n+" · mason jar + 2 tea cups",price:"$99.00",terms:'One-time purchase. Hand-blended loose-leaf tea in a glass mason jar, with two tea cups. Free US shipping.',done:"Steeping its way to you"};}
-var ELIX=[{sku:'golden_elixir',n:'Golden Elixir',h:'Golden elixir.',b:['turmeric','raw honey','black pepper'],l1:'golden elixir',l2:'TURMERIC · RAW HONEY',s:'Turmeric, ginger, raw honey and black pepper. One spoon in warm milk is golden milk.'},
- {sku:'ginger_zest_elixir',n:'Ginger Zest Elixir',h:'Ginger zest elixir.',b:['ginger','lemon zest','raw honey'],l1:'ginger zest',l2:'GINGER · LEMON · HONEY',s:'Ginger, lemon zest and raw honey with a little turmeric. One spoon in hot water, bright and warming.'}],elxSel=0;
-function pickElx(k){elxSel=k;var e=ELIX[k],h=document.getElementById('elxh'),b=document.getElementById('elxb');if(h)h.textContent=e.h;var sb=document.getElementById('elxsub');if(sb)sb.textContent=e.s;
- if(b)b.innerHTML=e.b.map(function(x){return '<span>'+x+'</span>';}).join('');
- [].forEach.call(document.querySelectorAll('.elx button'),function(x){x.setAttribute('aria-pressed',x.dataset.k==k);});
- [].forEach.call(document.querySelectorAll('[data-n="herbs"] svg text'),function(t){var v=t.textContent;if(v===ELIX[0].l1||v===ELIX[1].l1)t.textContent=e.l1;else if(v===ELIX[0].l2||v===ELIX[1].l2)t.textContent=e.l2;});}
-[].forEach.call(document.querySelectorAll('.elx button'),function(x){x.onclick=function(){pickElx(+x.dataset.k);};});
 var OFFERS={trial:function(){return{plan:'trial',item:"belly · 7 days free",price:"$0.00 today",ship:false,bump:true,terms:T7,done:"You're in. Bella's waiting."};},
- bonus:function(){return{plan:'bonus',item:"belly · 14 days free",price:"$0.00 today",ship:false,bump:true,terms:T14,done:"You're in, founding mama"};},
- rem:function(){var r=REM[remSel];return /^\$/.test(r.p)?TEA(r.n):AMAZON(r.n);},
+ rem:function(){return AMAZON(REM[remSel].n);},
  first30:function(){var o=SOLD('ebook_first_30',"The First 30 (e-book)");o.price='coming soon';o.terms='The First 30 is almost here. One email the moment it drops. No spam.';o.done="You're first in line, mama";return o;},
  book:function(){var o=SOLD('recipe_book',"The Belly Recipe Book (e-book)");o.price='coming soon';o.terms='Coming soon. We’ll email you when it’s ready. No spam.';return o;},
  calm:function(){return TEA(CALMN());},
  pick:function(){return TEA(CALMN());},
  tip:function(b){return TEA(b.dataset.item);},
  tea:function(){return TEA("Raspberry Leaf & Lemon Balm");},
- herbs:function(){var e=ELIX[elxSel];return{shop:true,sku:e.sku,name:e.n,item:e.n+" · 4 oz",price:"$34.00",terms:'One-time purchase. Free US shipping. Made fresh in small batches. Raw honey is not for children under 1.',done:"Made fresh, on its way"};},
  year:function(){return{plan:'year',item:"belly · 7 days free, then $89/yr",price:"$0.00 today",ship:false,bump:true,terms:T7,done:"Welcome, founding mama"};}};
 var sheet=document.getElementById('sheet'),veil=document.getElementById('veil'),pay=document.getElementById('pay'),semail=document.getElementById('semail'),serr=document.getElementById('serr'),pend=null,busy=false;
 function shipRows(on){[].forEach.call(document.querySelectorAll('.ship'),function(e){e.style.display=on?'':'none';});}
@@ -342,7 +294,6 @@ function submit(){if(!pend||busy)return;var em=semail.value.trim().toLowerCase()
  BF.checkout(pend.o.plan,em,extra).then(function(r){
   if(r&&r.url){pay.innerHTML='<span>Opening secure checkout…</span>';location.href=r.url;return;}
   var c=r&&r.code;
-  if(c==='bonus_expired'){var s=pend.s;pend={o:OFFERS.year(),s:s};paint();fail('That bonus has ended, but your founding price is still here: 7 days free, then $89 a year.');return;}
   if(c==='trial_used'){pend.o={plan:'notrial',item:"belly · $89/yr",price:"$89.00 today",ship:false,bump:false,terms:TN,done:"Welcome back, mama"};paint();fail('Looks like you’ve already had a free trial. You can still join at the founding price.');return;}
   if(c==='already_member'){BF.loginLink(em);busy=false;pay.disabled=false;pay.textContent='Close';pay.onclick=null;serr.textContent='You’re already a member. We just emailed you a sign-in link.';pend.o.done='Check your email';pay.addEventListener('click',function once(){pay.removeEventListener('click',once);closeS(true);},{once:true});return;}
   if(c==='closed'){BF.waitlist(['membership'],em).then(function(){},function(){});fail('Memberships open very soon. We saved your spot and will email you.');return;}
@@ -357,13 +308,16 @@ veil.onclick=function(){if(!busy)closeS(false);};
  var t=s.querySelector('.thumb'),f=s.querySelector('.fill'),tx=s.querySelector('.txt'),x=0,x0=0,max=0,drag=false,mv=0,sx=0,T='transform .3s, width .3s';
  function set(v){x=Math.max(0,Math.min(max,v));t.style.transform='translateX('+x+'px)';f.style.width=(54+x)+'px';tx.style.opacity=1-Math.min(1,x/(max*.6));}
  s._reset=function(){t.style.transition=f.style.transition=T;set(0);};
- function fire(){if(navigator.vibrate)navigator.vibrate(12);if(s.dataset.offer==='first30'){location.href='/first30';return;}if(s.dataset.offer==='book'){BF.track('recipes_click',{});location.href='/recipes';return;}var o=OFFERS[s.dataset.offer](s);if(!o){setTimeout(s._reset,400);return;}openS(o,s);}
+ function fire(){if(navigator.vibrate)navigator.vibrate(12);if(s.dataset.offer==='first30'){placeSave();location.href='/first30';return;}if(s.dataset.offer==='book'){BF.track('recipes_click',{});placeSave();location.href='/recipes';return;}
+  /* teardown #2: the $89 slider works before the scratch. Play the reveal and open the trial sheet in one move. */
+  if(s.dataset.offer==='year'&&!scr1.revealed){scr1.init();scr1.reveal();}
+  var o=OFFERS[s.dataset.offer](s);if(!o){setTimeout(s._reset,400);return;}openS(o,s);}
  t.addEventListener('pointerdown',function(e){if(s.classList.contains('done')||s.classList.contains('locked'))return;drag=true;mv=0;sx=e.clientX;max=s.clientWidth-54;x0=e.clientX-x;t.style.transition=f.style.transition='none';t.setPointerCapture(e.pointerId);});
  t.addEventListener('pointermove',function(e){if(drag){mv=Math.max(mv,Math.abs(e.clientX-sx));set(e.clientX-x0);}});
  function up(){if(!drag)return;drag=false;if(x>max*.85||mv<6){t.style.transition=f.style.transition=T;set(max);fire();}else s._reset();}
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
  /* QA Nov 29: a plain tap anywhere on the bar acts, not only a drag of the thumb. Locked bar: the tap reveals the card. */
- s.addEventListener('click',function(e){if(t.contains(e.target)||s.classList.contains('done'))return;if(s.classList.contains('locked')){var r=document.getElementById(s.id==='fslide'?'reveal2':'reveal');if(r)r.click();return;}max=s.clientWidth-54;t.style.transition=f.style.transition=T;set(max);setTimeout(fire,300);});
+ s.addEventListener('click',function(e){if(t.contains(e.target)||s.classList.contains('done'))return;if(s.classList.contains('locked')){var r=document.getElementById('reveal');if(r)r.click();return;}max=s.clientWidth-54;t.style.transition=f.style.transition=T;set(max);setTimeout(fire,300);});
  t.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!s.classList.contains('done')){e.preventDefault();max=s.clientWidth-54;t.style.transition=f.style.transition=T;set(max);setTimeout(fire,300);}});
 });
 
@@ -376,9 +330,9 @@ function tipScene(){var st=STOPS[feedN%STOPS.length],k=feedN++,t=TRI[st.t],tb=TB
  e.innerHTML='<div class="amb" style="--c:'+t.c+';--y:35%"></div><div class="visual"><div class="gorb tipfruit" style="--g:'+t.g+';--gs:'+t.gs+'"><div class="fruit" style="--fs:'+st.s+'">'+cute(F[st.f],st.f)+'</div></div></div><div class="copy"><p class="mono">'+(st.lab||'week '+st.w)+' · '+(st.nm||'size of '+st.n)+'</p><h2 style="margin-top:8px">'+st.b+'</h2>'+(yr?'<button class="addbtn" data-offer="trial"><span class="txt">start 7 days free · $89/yr after</span></button>':'<button class="addbtn" data-offer="tip" data-item="'+tb[0]+'" data-price="'+tb[1]+'"><span class="txt">'+tb[0]+' · '+tb[1]+'</span></button>')+'</div>';
  if(k%5===2){e.querySelector('.visual').innerHTML=qaV(k);e.querySelector('.copy .mono').textContent='bella · ask anything';e.querySelector('.copy h2').textContent='Ask Bella anything.';e.querySelector('.addbtn .txt').textContent='ask Bella free for 7 days';e.querySelector('.addbtn').dataset.offer='trial';}return e;}
 var endIO=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){endIO.unobserve(x.target);addBatch();}});},{root:feed,threshold:.5});
-/* QA Dec 12: the feed ends at the finale. Tips go before it, one pass through the stops, no repeats. */
+/* QA Dec 12: tips run once through the stops, no repeats. They now end the feed (the 14-day end card is gone). */
 function rescan(){scenes.length=0;[].forEach.call(feed.querySelectorAll('section.scene'),function(e){scenes.push(e);});}
-function addBatch(){var fin=document.getElementById('finale'),last=null;for(var i=0;i<4&&feedN<STOPS.length;i++){var e=tipScene();if(fin&&fin.parentNode===feed)feed.insertBefore(e,fin);else feed.appendChild(e);io.observe(e);[].forEach.call(e.querySelectorAll('.addbtn'),wireAdd);last=e;}rescan();if(last&&feedN<STOPS.length)endIO.observe(last);}
+function addBatch(){var last=null;for(var i=0;i<4&&feedN<STOPS.length;i++){var e=tipScene();feed.appendChild(e);io.observe(e);[].forEach.call(e.querySelectorAll('.addbtn'),wireAdd);last=e;}rescan();if(last&&feedN<STOPS.length)endIO.observe(last);}
 F.moon='<svg viewBox="0 0 100 100"><path d="M64 12a40 40 0 1 0 26 66A34 34 0 0 1 64 12z" fill="#F6D58A"/></svg>';
 F.heart='<svg viewBox="0 0 100 100"><path d="M50 86S12 62 12 36a20 20 0 0 1 38-8 20 20 0 0 1 38 8c0 26-38 50-38 50z" fill="#E5588A"/></svg>';
 F.sprout='<svg viewBox="0 0 100 100"><path d="M50 90V50" stroke="#4F8A2C" stroke-width="6" stroke-linecap="round"/><path d="M50 56C30 56 18 44 16 28c20-2 32 8 34 28z" fill="#6FB23A"/><path d="M50 46C66 46 78 36 82 20c-18-2-30 8-32 26z" fill="#86C94A"/></svg>';
@@ -389,11 +343,11 @@ var SEAS={trying:mk([['cycle day 1','moon','a fresh start','Rest, warm food and 
 postpartum:mk([['day 1','moon','rest first','Nothing is expected of you but rest and feeding.'],['week 1','heart','milk and mood','Warmth, water, and one person whose only job is you.'],['week 6','sprout','finding your rhythm','Your body is healing. Slow and steady wins.'],['month 3','star','you made it','The fourth trimester is ending. Look how far you have come.']],[0,1,2,1]),
 little:mk([['newborn','moon','all the cuddles','Sleep when they sleep. Everything else can wait.'],['6 months','sprout','first foods','New tastes, new messes. Bella has gentle ideas.'],['1 year','star','first steps','Wobbly, brave, and so proud. So are you.'],['toddler','heart','big feelings','Big feelings need a calm grown-up. That is you.']],[0,1,2,1])};
 var PREG=STOPS.slice(),PREGREM=REM.slice(),PREGHTML=car.innerHTML;
-var SREM={trying:[['Cycle Balance Blend','Traditionally used to support cycle balance',PRICES.tea,'#6a2a12','#c2561f'],['Sepia 30c','Traditionally used to support hormonal balance','on Amazon','#5b1d3c','#a3386a'],['Pulsatilla 30c','Traditionally used to support emotional balance','on Amazon','#1f5c56','#2C9C8F']],
-postpartum:[['Postpartum Recovery Blend','Traditionally used to support rest and recovery',PRICES.tea,'#6a2a12','#c2561f'],['Arnica 30c','Traditionally used to support body recovery','on Amazon','#7a5410','#d69a2a'],['Night Feed Calm blend','Warm, caffeine-free, made for 3am',PRICES.calm,'#1f5c56','#2C9C8F']],
-little:[['Little Sleep Blend','A caffeine-free wind-down tea for you',PRICES.tea,'#6a2a12','#c2561f'],['Chamomilla 30c','Traditionally used to support rest','on Amazon','#7a5410','#d69a2a'],['After Bedtime Calm blend','Your quiet hour in a cup',PRICES.calm,'#1f5c56','#2C9C8F']]};
-function setRems(list){if(!list){REM=PREGREM;car.innerHTML=PREGHTML;}else{REM=list.map(function(r){return{n:r[0],f:r[1],p:r[2],c:[r[3],r[4]]};});
- car.innerHTML=REM.map(function(r,k){return '<div class="card'+(k===0?' on':'')+'" data-k="'+k+'"><div class="bot"><i class="v" style="height:112px;background:linear-gradient(90deg,'+r.c[0]+','+r.c[1]+' 45%,'+r.c[0]+')"></i></div><span class="mono">bella recommends</span><p class="n">'+r.n+'</p><p class="f">'+r.f+'</p><span class="p">'+r.p+'</span></div>';}).join('');}
+var SREM={trying:[['Sepia 30c','Traditionally used to support hormonal balance','#5b1d3c','#a3386a'],['Pulsatilla 30c','Traditionally used to support emotional balance','#1f5c56','#2C9C8F']],
+postpartum:[['Arnica 30c','Traditionally used to support body recovery','#7a5410','#d69a2a'],['Chamomilla 30c','Traditionally used to support rest','#1f5c56','#2C9C8F']],
+little:[['Chamomilla 30c','Traditionally used to support rest','#7a5410','#d69a2a']]};
+function setRems(list){if(!list){REM=PREGREM;car.innerHTML=PREGHTML;}else{REM=list.map(function(r){return{n:r[0],f:r[1],c:[r[2],r[3]]};});
+ car.innerHTML=REM.map(remCard).join('');}
  cards=[].slice.call(car.children);cards.forEach(function(c){c.addEventListener('click',function(){car.scrollTo({left:c.offsetLeft-(car.clientWidth-c.offsetWidth)/2,behavior:'smooth'});});});pickRem(0);car._c=0;}
 var CALM={pregnant:'Everyday Calm',trying:'Everyday Calm',postpartum:'Night Feed Calm blend',little:'After Bedtime Calm blend'};
 function CALMN(){return CALM[ME.s]||CALM.pregnant;}
@@ -408,10 +362,9 @@ function pop(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.h
  for(var i=0;i<16;i++){var d=document.createElement('i'),a=Math.random()*6.28,m=60+Math.random()*70;d.className='cf';
   d.style.cssText='left:'+x+'px;top:'+y+'px;background:'+c[i%5]+';--tx:'+(Math.cos(a)*m).toFixed(0)+'px;--ty:'+(Math.sin(a)*m-20).toFixed(0)+'px;--r:'+Math.floor(Math.random()*540)+'deg';
   document.body.appendChild(d);setTimeout(function(n){return function(){n.remove();};}(d),1100);}}
-function updGift(){var g=document.getElementById('gift');if(!g)return;var o=scenes.findIndex(function(x){return x.id==='offer';}),f=scenes.findIndex(function(x){return x.id==='finale';});
- var t1=typeof scr1!=='undefined'&&scr1.revealed,t2=typeof scr2!=='undefined'&&scr2.revealed;
- var tgt=(!t1&&o>=active)?o:(!t2&&f>=active)?f:-1;if(tgt<0){g.textContent='';return;}var r=tgt-active,w=tgt===f?'a thank-you':'scratch card';
- g.textContent=r>1?w+' in '+r+' swipes':r===1?w+' next':(tgt===f?'scratch your thank-you':'scratch it now');}
+function updGift(){var g=document.getElementById('gift');if(!g)return;var o=scenes.findIndex(function(x){return x.id==='offer';});
+ var t1=typeof scr1!=='undefined'&&scr1.revealed,tgt=(!t1&&o>=active)?o:-1;if(tgt<0){g.textContent='';return;}var r=tgt-active;
+ g.textContent=r>1?'scratch card in '+r+' swipes':r===1?'scratch card next':'scratch it now';}
 var QA=[['Is it okay to feel this tired?','Very. Your body is doing huge work. Rest counts as progress.'],['Can I try a warm bath tonight?','Warm, not hot. Add chamomile and keep it short.'],['I keep forgetting everything.','Totally normal. Write it down and let me remember it for you.'],['Is this cramp okay?','Mild and brief is common. If it is strong or constant, call your midwife or doctor.']];
 function qaV(k){var q=QA[k%QA.length];return '<div class="chat" style="height:auto;justify-content:center;-webkit-mask-image:none;mask-image:none"><div class="msg u">'+q[0]+'</div><div class="who"><span class="orb dot"></span>Bella</div><div class="msg b">'+q[1]+'</div></div>';}
 document.getElementById('col2').innerHTML=document.getElementById('col').innerHTML;
@@ -433,27 +386,9 @@ function teaJar(){var B='M70 78C70 96 50 102 50 126L50 262Q50 282 70 282H170Q190
  '<path d="'+B+'" fill="url(#tjg)" stroke="rgba(255,255,255,.42)" stroke-width="1.6"/><path d="M60 132V252" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".2"/><path d="M72 124V152" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".45"/><path d="M181 136V250" stroke="#fff" stroke-width="2" opacity=".18"/><path d="M76 92C74 106 62 112 58 126" stroke="#fff" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/><path d="M72 84H168M72 90H168" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/><path d="M54 266Q120 292 186 266" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/>'+
  '<rect x="72" y="170" width="96" height="86" rx="3" fill="url(#tjp)"/><rect x="72" y="170" width="96" height="86" rx="3" fill="url(#tjs)" opacity=".4"/><text x="120" y="198" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="25" fill="#3A1A38">belly</text><path d="M96 206H144" stroke="#6B2331" stroke-width=".7"/><text x="120" y="219" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.2" letter-spacing="1" fill="#6B2331">'+TJ1+'</text><text x="120" y="229" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.2" letter-spacing="1" fill="#6B2331">'+TJ2+'</text><text x="120" y="246" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="4.6" letter-spacing="1" fill="#8a5a4a">LOOSE-LEAF BLEND · 2 OZ</text>'+
  '<g clip-path="url(#tjlc)"><rect x="62" y="40" width="116" height="40" fill="url(#tjl)"/><path d="'+rd+'" stroke="rgba(0,0,0,.16)" stroke-width="1"/><rect class="sheen" x="30" y="40" width="22" height="40" fill="rgba(255,255,255,.55)"/><rect x="62" y="40" width="116" height="4" fill="rgba(255,255,255,.7)"/></g><rect x="64" y="80" width="112" height="4" rx="2" fill="rgba(0,0,0,.28)"/></svg>';}
-function elixir(){var B='M42 124C42 108 62 100 74 98H186C198 100 218 108 218 124V232Q218 266 186 266H74Q42 266 42 232Z',sp='';
- for(var i=0;i<40;i++)sp+='<circle cx="'+(52+Math.random()*156).toFixed(1)+'" cy="'+(120+Math.random()*138).toFixed(1)+'" r="'+(.8+Math.random()).toFixed(1)+'" fill="#3b2005" opacity=".55"/>';
- return '<svg viewBox="0 0 260 310" aria-hidden="true"><defs><clipPath id="elc"><path d="'+B+'"/></clipPath>'+
- '<linearGradient id="elq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B02A"/><stop offset=".45" stop-color="#D88A12"/><stop offset="1" stop-color="#9C5506"/></linearGradient>'+
- '<linearGradient id="els" x1="0" x2="1"><stop offset="0" stop-color="#2a1000" stop-opacity=".6"/><stop offset=".22" stop-color="#2a1000" stop-opacity="0"/><stop offset=".78" stop-color="#2a1000" stop-opacity="0"/><stop offset="1" stop-color="#2a1000" stop-opacity=".65"/></linearGradient>'+
- '<linearGradient id="elg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".12" stop-color="#fff" stop-opacity=".05"/><stop offset=".88" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>'+
- '<radialGradient id="elt" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFD66E"/><stop offset="1" stop-color="#C97A0B"/></radialGradient>'+
- '<linearGradient id="elw" x1="0" x2="1"><stop offset="0" stop-color="#A97B44"/><stop offset=".4" stop-color="#E2BC84"/><stop offset="1" stop-color="#8E6330"/></linearGradient></defs>'+
- '<ellipse cx="130" cy="272" rx="102" ry="11" fill="rgba(0,0,0,.55)"/><ellipse cx="130" cy="273" rx="70" ry="7" fill="rgba(242,176,42,.32)"/>'+
- '<ellipse cx="130" cy="98" rx="58" ry="10" fill="rgba(255,255,255,.1)"/>'+
- '<g clip-path="url(#elc)"><rect x="40" y="112" width="180" height="162" fill="url(#elq)"/><g class="swl"><path d="M56 154Q108 138 150 158T216 150" stroke="rgba(255,222,140,.4)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 196Q104 180 156 202T224 192" stroke="rgba(255,222,140,.3)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 236Q112 222 160 240T220 232" stroke="rgba(255,222,140,.25)" stroke-width="5" fill="none" stroke-linecap="round"/></g>'+sp+'<circle cx="64" cy="132" r="2.4" fill="none" stroke="#FFE9A8" stroke-width="1"/><circle cx="196" cy="128" r="1.8" fill="none" stroke="#FFE9A8" stroke-width="1"/><rect x="40" y="112" width="180" height="162" fill="url(#els)"/></g>'+
- '<ellipse cx="130" cy="112" rx="56" ry="9" fill="url(#elt)"/><ellipse cx="108" cy="110" rx="18" ry="2.6" fill="#FFF1C2" opacity=".7"/>'+
- '<path d="'+B+'" fill="url(#elg)" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/><ellipse cx="130" cy="98" rx="58" ry="10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/><path d="M54 140V240" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".22"/><path d="M66 128V160" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".45"/><path d="M208 140V236" stroke="#fff" stroke-width="2" opacity=".2"/>'+
- '<rect x="82" y="170" width="96" height="62" rx="4" fill="#F3EAD8"/><rect x="82" y="170" width="96" height="62" rx="4" fill="url(#els)" opacity=".3"/><text x="130" y="196" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="18" fill="#4A1730">golden elixir</text><path d="M104 203H156" stroke="#6B2331" stroke-width=".7"/><text x="130" y="215" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="5.6" letter-spacing="1" fill="#6B2331">TURMERIC · RAW HONEY</text><text x="130" y="225" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="4.6" letter-spacing="1" fill="#8a5a4a">belly · 4 OZ</text>'+
- '<g transform="translate(176 -16) rotate(18)"><rect x="-4" y="-10" width="8" height="96" rx="4" fill="url(#elw)"/><ellipse cx="0" cy="92" rx="13" ry="16" fill="url(#elw)"/><path d="M-12 84h24M-13 92h26M-12 100h24" stroke="rgba(60,30,5,.45)" stroke-width="1.4" fill="none"/></g>'+
- '<path class="drip" d="M148 88C147 98 149 106 148 112" stroke="#F4B83A" stroke-width="3.6" stroke-linecap="round" fill="none"/><ellipse class="rip" cx="148" cy="112" rx="4" ry="1" fill="none" stroke="#FFE08F" stroke-width="1.2"/>'+
- '<path class="tw" transform="translate(66 120)" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z" fill="#fff"/><path class="tw" style="animation-delay:1.2s" transform="translate(204 150)" d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z" fill="#fff"/><path class="tw" style="animation-delay:2.2s" transform="translate(190 100)" d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z" fill="#fff"/></svg>';}
-var PHOTOS={tea:'',elixir:''};
+var PHOTOS={tea:''};
 var jst2=document.querySelectorAll('.jarstage');
 if(jst2[0])jst2[0].innerHTML=PHOTOS.tea?'<img class="pimg" alt="Raspberry leaf and lemon balm blend" src="'+PHOTOS.tea+'">':teaJar();
-if(jst2[1])jst2[1].innerHTML=PHOTOS.elixir?'<img class="pimg" alt="Golden elixir" src="'+PHOTOS.elixir+'">':elixir();
 var FT={pregnant:[['Kick counter','tap me'],['Hospital bag','6 of 8 packed'],['Sleep rescue','2am, handled'],['Mood journal','how are you?'],['Appointments','never miss one'],['Birth plan','in your words']],
 trying:[['Cycle tracker','day 14'],['Fertile window','5 days out'],['Sleep rescue','2am, handled'],['Mood journal','how are you?'],['Appointments','never miss one'],['Meal ideas','warm and easy']],
 postpartum:[['Feed log','tap me'],['Recovery list','4 of 6 done'],['3am rescue','you are not alone'],['Mood journal','how are you?'],['Checkups','never miss one'],['Milestones','week by week']],
@@ -464,18 +399,18 @@ var RI=[[.5,'cup','rolled oats'],[1,'tsp','turmeric'],[1,'tbsp','raw honey'],[.5
 function rcp(){document.getElementById('ri').innerHTML=RI.map(function(r){return '<li><b>'+(Math.round(r[0]*sv/2*4)/4)+'</b> '+r[1]+' '+r[2]+'</li>';}).join('');document.getElementById('svn').textContent='serves '+sv;}
 document.getElementById('svp').onclick=function(){sv=Math.min(8,sv+1);rcp();};document.getElementById('svm').onclick=function(){sv=Math.max(1,sv-1);rcp();};rcp();setFeat();
 var COL0=document.getElementById('col2').innerHTML;
-var TR={pregnant:{nm:'Growing',o:['bella','scan','offer','first30','glow','meme','breathe','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
+var TR={pregnant:{nm:'Growing',o:['bella','scan','offer','first30','glow','meme','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me at 3am, googling:','is this normal?','why am I crying at a commercial','can I eat this','Skip the 3am spiral.'],
  sc:['lavender calm','BODY LOTION · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies for pregnancy.'},
-trying:{nm:'The Wait',o:['bella','glow','offer','meme','first30','scan','breathe','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
+trying:{nm:'The Wait',o:['bella','glow','offer','meme','first30','scan','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me, day 9 of the wait:','is this a symptom or wishful thinking','how many days until I can test','did I do this right','Skip the two-week-wait spiral.'],
  sc:['rose glow','FACE SERUM · 1 FL OZ',"Know what's in it before it's on you.",''],sh:'Remedies chosen for your cycle.',
  po:[['A','ana · cycle 4','#2C9C8F','Two pink lines. I still do not believe it.'],['S','sade · cycle 9','#B5386B','Nine months of trying. Be gentle with yourself.'],['K','kim · cycle 2','#E8622E','Anyone else counting days to testing?'],['L','lena · cycle 6','#F2B647','Warm meals and early nights. That is my whole plan.']]},
-postpartum:{nm:'Mama Mode',o:['bella','first30','glow','offer','breathe','meme','scan','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
+postpartum:{nm:'Mama Mode',o:['bella','first30','glow','offer','breathe','meme','scan','courses','comm','feat','recipes','jar','shelf'],
  me:['me, holding baby at 3am:','is it normal that I cry every evening','how often should they eat','am I doing this right','Skip the 3am-feed spiral.'],
  sc:['soft wash','BABY WASH · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies chosen for recovery.',
  po:[['M','maya · day 6','#2C9C8F','Nobody warned me about the 3am quiet.'],['J','jo · week 3','#B5386B','Cried happy tears and tired tears in the same hour.'],['T','tia · week 8','#E8622E','We left the house today. Victory.'],['R','rae · day 12','#F2B647','Anyone else awake feeding right now?']]},
-little:{nm:'Big Feelings',o:['bella','scan','offer','first30','meme','glow','breathe','courses','comm','feat','recipes','jar','shelf','herbs','finale'],
+little:{nm:'Big Feelings',o:['bella','scan','offer','first30','meme','glow','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me, after bedtime, googling:','why will they only eat beige food','how do I get them to sleep','is this a phase','Skip the bedtime-battle spiral.'],
  sc:['sunny splash','KIDS SHAMPOO · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies chosen for little ones.',
  po:[['D','dee · 2 yrs','#E8622E','Toddler ate a green thing. Frame it.'],['P','pia · 4 mo','#2C9C8F','Sleep regression is not a personality trait.'],['N','nia · 18 mo','#B5386B','Big feelings at the grocery store again.'],['C','cam · 3 yrs','#F2B647','Bedtime took 90 minutes. We survived.']]}};
@@ -536,7 +471,6 @@ TK.all={scan:TK.pregnant.scan,offer:'Founding mamas, this one’s yours.',
  tea:{n:'Everyday Calm',l1:'CHAMOMILE',l2:'&amp; LEMON BALM',h:'Everyday Calm.',sub:'Chamomile and lemon balm, hand-blended. Traditionally used to support a calm evening.',bens:['chamomile','lemon balm','caffeine-free'],
   facts:[['Chamomile','The original wind-down.'],['Lemon balm','A calm-evening herb, traditionally.'],['Caffeine-free','Sip it at 9pm. Sleep anyway.'],['Two cups included','Mason jar set, ships free in the US.'],['Small batch','Whole leaf, hand-blended, no dust.'],['Ask first','Pregnant or nursing? Check with your provider.']]},
  rec:TK.pregnant.rec,crs:TK.pregnant.crs,build:function(){return['A little of everything, all yours','Bella, on call day and night','Your founding price, saved'];}};
-var ELX=[['Turmeric + black pepper','Pepper’s piperine helps your body absorb turmeric.'],['Raw honey','Unpasteurized, straight from the hive.'],['Golden milk','Stir a spoon into warm milk. That’s the recipe.'],['An old ritual','A kitchen staple long before it was a latte.'],['4 oz jar','Weeks of golden evenings.'],['Heads up','Raw honey isn’t for babies under 1.']];
 function TKC(){return TK[ME.s]||TK.all;}
 
 SCRIPTS.all=[{w:"u",t:"I feel like I'm doing everything wrong today."},{w:"b",t:"You're not. Hard days don't mean you're failing. They mean you're carrying a lot."},{w:"b",t:"Let's make tonight lighter: one warm meal, one early night, one thing just for you. Want ideas?"},{w:"u",t:"Yes please."},{w:"b",t:"Then we start with the warm meal. I'll be right here."}];
@@ -613,7 +547,7 @@ function dustFor(card){var c=card.parentNode.querySelector('.dust'),x=c.getConte
    if(Math.random()<.28)P.push({x:X,y:Y,vx:(Math.random()-.5)*1.4,vy:-1-Math.random()*1.5,g:.04,l:1.2,dl:.013,s:4+Math.random()*3,c:'#FFF3C8',st:1,r:0,vr:.08});go();},
   burst:function(){size();var r=c.getBoundingClientRect(),cr=card.getBoundingClientRect(),X=cr.left-r.left+cr.width/2,Y=cr.top-r.top+cr.height/2,C=['#F2B647','#FFE9B0','#E8622E','#FBEEE0','#F6D58A'];
    for(var i=0;i<110;i++){var a=Math.random()*6.283,s=2+Math.random()*6.5;P.push({x:X+(Math.random()-.5)*cr.width*.7,y:Y+(Math.random()-.5)*cr.height*.5,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2.6,g:.14,l:1.35,dl:.010+Math.random()*.012,s:i%3?2+Math.random()*2.6:5+Math.random()*4.5,st:i%3===0,c:C[i%5],r:Math.random()*3,vr:(Math.random()-.5)*.22});}go();}};}
-[['scard',scr1],['scard2',scr2]].forEach(function(pair){var card=document.getElementById(pair[0]);if(!card||card.parentNode.classList.contains('tkwrap'))return;
+[['scard',scr1]].forEach(function(pair){var card=document.getElementById(pair[0]);if(!card||card.parentNode.classList.contains('tkwrap'))return;
  var w=document.createElement('div');w.className='tkwrap';card.parentNode.insertBefore(w,card);w.appendChild(card);
  var sh=document.createElement('div');sh.className='sheen2';card.appendChild(sh);var hi=document.createElement('div');hi.className='hint';card.appendChild(hi);
  var dc=document.createElement('canvas');dc.className='dust';dc.setAttribute('aria-hidden','true');w.appendChild(dc);
@@ -622,19 +556,18 @@ function dustFor(card){var c=card.parentNode.querySelector('.dust'),x=c.getConte
 
 /* ---------- product facts + sparkles ---------- */
 var factT=null,factI={};
-['jar','herbs'].forEach(function(n){var v=document.querySelector('[data-n="'+n+'"] .visual');if(!v)return;
+['jar'].forEach(function(n){var v=document.querySelector('[data-n="'+n+'"] .visual');if(!v)return;
  var f=document.createElement('div');f.className='facts';v.appendChild(f);
  for(var i=0;i<7;i++){var t=document.createElement('i');t.className='tw4';t.style.left=(12+Math.random()*76)+'%';t.style.top=(6+Math.random()*80)+'%';t.style.animationDelay=(Math.random()*2.8).toFixed(2)+'s';if(i%2)t.style.width=t.style.height='8px';v.appendChild(t);}
  var js=v.querySelector('.jarstage');if(js){js.style.position='relative';var th=document.createElement('span');th.className='taphint';th.textContent='tap the jar';v.appendChild(th);
   js.addEventListener('click',function(){js.classList.remove('tapped');void js.offsetWidth;js.classList.add('tapped');pop(js);if(f._one)f._one();});}});
-(function(){var hs=document.querySelector('[data-n="herbs"] .copy h2');if(hs&&!document.getElementById('elxsub')){var p=document.createElement('p');p.className='sub';p.id='elxsub';p.textContent='Turmeric, ginger, raw honey and black pepper. One spoon in warm milk is golden milk.';hs.parentNode.insertBefore(p,hs.nextSibling);}})();
 function factsStart(n){factsStop();var sc=document.querySelector('[data-n="'+n+'"]'),box=sc&&sc.querySelector('.facts');if(!box)return;
- var list=n==='jar'?TKC().tea.facts:ELX,slots=[[0,'1%'],[1,'17%'],[0,'50%'],[1,'66%']],k=factI[n]||0;
+ var list=TKC().tea.facts,slots=[[0,'1%'],[1,'17%'],[0,'50%'],[1,'66%']],k=factI[n]||0;
  function one(){var f=list[k%list.length],s=slots[k%4];k++;factI[n]=k;var e=document.createElement('div');e.className='fact';e.style[s[0]?'right':'left']='0';e.style.top=s[1];
   e.innerHTML='<i class="fi"></i><div><b>'+f[0]+'</b><span>'+f[1]+'</span></div>';box.appendChild(e);setTimeout(function(){e.remove();},4900);}
  box._one=one;one();factT=setInterval(one,reduce?4200:2300);}
 function factsStop(){clearInterval(factT);factT=null;}
-function onScene(n){if(n==='jar'||n==='herbs')factsStart(n);else factsStop();if(n!=='scan')scanRun++;}
+function onScene(n){if(n==='jar')factsStart(n);else factsStop();if(n!=='scan')scanRun++;}
 
 /* ---------- apply a path ---------- */
 function applyTK(){var T=TKC();buildLens();
@@ -665,20 +598,27 @@ document.getElementById('skip').onclick=function(){ME.s='all';seasonBtns.forEach
 
 function applyTrack(){var t=TR[ME.s];if(!t)return;applySeason();
  t.o.forEach(function(n){var e=document.querySelector('section[data-n="'+n+'"]');if(e)feed.appendChild(e);});
- var fin=document.getElementById('finale');[].forEach.call(document.querySelectorAll('section[data-n="tip"]'),function(e){if(fin&&fin.parentNode===feed)feed.insertBefore(e,fin);else feed.appendChild(e);});
+ [].forEach.call(document.querySelectorAll('section[data-n="tip"]'),function(e){feed.appendChild(e);});
  scenes.length=0;[].forEach.call(feed.querySelectorAll('section.scene'),function(e){scenes.push(e);});
  var m=document.querySelector('[data-n="meme"]'),q=m.querySelectorAll('.mq');m.querySelector('.mm .mono').textContent=t.me[0];q[0].textContent=t.me[1];q[1].textContent=t.me[2];q[2].textContent=t.me[3];m.querySelector('.copy h2').textContent=t.me[4];
  var tx=document.querySelectorAll('svg.prod text');if(tx[1]){tx[0].textContent=t.sc[0];tx[1].textContent=t.sc[1];}
  document.querySelector('[data-n="scan"] .copy h2').textContent=t.sc[2];
  document.querySelector('[data-n="shelf"] .copy h2').textContent=t.sh;
  document.getElementById('col2').innerHTML=t.po?postsHtml(t.po):COL0;
- setFeat();go.textContent='Take me to '+t.nm;document.querySelector('.top .mark span').textContent=t.nm.toLowerCase();updGift();applyTK();}
+ setFeat();go.textContent='Take me to '+t.nm;document.querySelector('.top .mark span').textContent=t.nm.toLowerCase();updGift();applyTK();placeSave();}
 seasonBtns.forEach(function(b){b.addEventListener('click',applyTrack);});
 wkin.addEventListener('input',function(){if(ME.s==='pregnant')applySeason();});
-(function(){var q=qp('t');if(q&&TR[q]){ME.s=q;seasonBtns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===q);});wkpick.classList.toggle('on',q==='pregnant');go.classList.add('on');chatRun=false;applyTrack();setTimeout(function(){var sq=qp('s'),t=sq&&document.querySelector('[data-n="'+sq+'"]');(t||scenes[1]).scrollIntoView();},80);}})();
+(function(){var q=qp('t');if(q&&TR[q]){ME.s=q;seasonBtns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===q);});wkpick.classList.toggle('on',q==='pregnant');go.classList.add('on');chatRun=false;applyTrack();if(SAVED&&SAVED.s===q&&!qp('s'))return;setTimeout(function(){var sq=qp('s'),t=sq&&document.querySelector('[data-n="'+sq+'"]');(t||scenes[1]).scrollIntoView();},80);}})();
 (function(){if(ME.s)return;TR.pregnant.o.forEach(function(n){var e=document.querySelector('section[data-n="'+n+'"]');if(e)feed.appendChild(e);});
  scenes.length=0;[].forEach.call(feed.querySelectorAll('section.scene'),function(e){scenes.push(e);});})();
 if(!ME.s)applyTK();
 updGift();
 addBatch();
+/* restore her place: same season, week, scratched price, same screen */
+(function(){var P=SAVED;if(!P||qp('s')){placeOn=true;return;}
+ if(!ME.s&&P.s&&TR[P.s]){ME.s=P.s;seasonBtns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===P.s);});wkpick.classList.toggle('on',P.s==='pregnant');if(P.s!=='all')go.classList.add('on');chatRun=false;applyTrack();}
+ if(P.r&&!scr1.revealed)scr1.reveal(true);
+ if((P.s||null)!==ME.s){placeOn=true;return;}
+ var i=Math.max(0,P.i|0);while(scenes.length<=i&&feedN<STOPS.length)addBatch();
+ var el=scenes[Math.min(i,scenes.length-1)];setTimeout(function(){if(el)el.scrollIntoView();placeOn=true;placeSave();},90);})();
 })();

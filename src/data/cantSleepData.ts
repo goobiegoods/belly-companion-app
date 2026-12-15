@@ -16,7 +16,7 @@ export const AFFIRMATIONS = [
   "My body has been preparing for this moment for generations.",
   "Discomfort is temporary. This love is forever.",
   "Tonight I breathe for two.",
-  "I am held even when I feel alone at 3am.",
+  "I am not alone, even at 3am.",
   "My baby hears my heartbeat and feels at home.",
   "I release what I cannot control and trust what I feel.",
   "Every part of my body is doing something miraculous right now.",

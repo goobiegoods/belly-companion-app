@@ -2,9 +2,8 @@
  * Landing-page funnel (meetbelly.com) — shared server helpers.
  *
  * SECURITY CONTRACT
- *  - The browser only ever sends: a variant code, an offer name, an email,
- *    and an opaque bonus token. Price, trial length and e-book eligibility
- *    are decided HERE from server config + a server-signed token.
+ *  - The browser only ever sends: a variant code, an offer name and an email.
+ *    Price and trial length are decided HERE from server config.
  *  - Live mode is refused unless FUNNEL_LIVE_APPROVED=yes is set by a human.
  *  - Nothing health-related (pregnancy stage, product interest) is ever sent
  *    to Meta. Stage stays first-party (Supabase / PostHog).
@@ -26,8 +25,6 @@ export interface FunnelVariant {
   unitAmount: number; // cents — used to create (test) and to verify (live)
   interval: 'year' | 'month';
   trialDays: number;
-  bonusTrialDays: number;
-  bonusEbook: boolean;
   productName: string;
 }
 
@@ -36,12 +33,10 @@ export const VARIANTS: Record<string, FunnelVariant> = {
     code: 'a',
     label: 'founding-89-yearly',
     lookupKey: 'belly_founding_yearly_8900',
-    livePriceId: 'price_1USo28QKaBNYAo4PGAJy3hkS', // Belly AI live, $89/yr (created 2026-10-20)
+    livePriceId: 'price_1USo28QKaBNYAo4PGAJy3hkS', // live, $89/yr (created 2026-10-20)
     unitAmount: 8900,
     interval: 'year',
-    trialDays: 7,
-    bonusTrialDays: 14,
-    bonusEbook: false, // e-books will be sold as store items later
+    trialDays: 7, // one offer everywhere: 7 days free, then $89 a year
     productName: 'Belly Membership — Founding',
   },
 };
@@ -188,7 +183,7 @@ export async function ensurePrice(v: FunnelVariant): Promise<string> {
   return price.id;
 }
 
-// ---------------------------------------------------------------- bonus token
+// ---------------------------------------------------------------- signing (unsubscribe links)
 const enc = new TextEncoder();
 const b64url = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -196,39 +191,10 @@ const b64url = (buf: ArrayBuffer | Uint8Array) => {
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const fromB64url = (s: string) => {
-  const p = s.replace(/-/g, '+').replace(/_/g, '/');
-  return Uint8Array.from(atob(p + '==='.slice((p.length + 3) % 4)), (c) => c.charCodeAt(0));
-};
 async function hmacKey() {
   const secret = process.env.FUNNEL_SIGNING_SECRET;
   if (!secret || secret.length < 32) throw new Error('FUNNEL_SIGNING_SECRET missing or too short');
   return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-}
-
-/** The finale bonus lasts 5 minutes, plus a short grace for checkout to load. */
-export const BONUS_WINDOW_MS = 5 * 60 * 1000;
-export const BONUS_GRACE_MS = 2 * 60 * 1000;
-
-export async function signBonus(now = Date.now()): Promise<{ token: string; exp: number }> {
-  const exp = now + BONUS_WINDOW_MS;
-  const payload = b64url(enc.encode(JSON.stringify({ k: 'bonus', iat: now, exp, n: crypto.randomUUID() })));
-  const sig = b64url(await crypto.subtle.sign('HMAC', await hmacKey(), enc.encode(payload)));
-  return { token: `${payload}.${sig}`, exp };
-}
-
-export async function verifyBonus(token: unknown, now = Date.now()): Promise<boolean> {
-  if (typeof token !== 'string' || token.length > 400) return false;
-  const [payload, sig] = token.split('.');
-  if (!payload || !sig) return false;
-  try {
-    const ok = await crypto.subtle.verify('HMAC', await hmacKey(), fromB64url(sig), enc.encode(payload));
-    if (!ok) return false;
-    const data = JSON.parse(new TextDecoder().decode(fromB64url(payload))) as { k?: string; exp?: number };
-    return data.k === 'bonus' && typeof data.exp === 'number' && now <= data.exp + BONUS_GRACE_MS;
-  } catch {
-    return false;
-  }
 }
 
 // ---------------------------------------------------------------- supabase auth admin
