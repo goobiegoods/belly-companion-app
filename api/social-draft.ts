@@ -101,6 +101,8 @@ export default async function handler(req: Request) {
 
   const caption = typeof b.caption === 'string' ? b.caption.trim() : '';
   if (!caption) return json({ error: 'caption is required.' }, 400);
+  // First 30 is $24 flat, no code (PR #44). Old drafts still say "$29 once. $24 with MAMA5": stop them at the door.
+  if (/MAMA5/i.test(caption)) return json({ error: 'Old price in caption: MAMA5 is retired. Write "The First 30. $24. One time, no subscription." Live prices: offers in GET goobieverse /api/report.' }, 400);
   if (caption.length > MAX_CAPTION) return json({ error: `caption must be under ${MAX_CAPTION} characters.` }, 400);
 
   let mediaUrl: string | null = null;
