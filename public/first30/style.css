@@ -130,3 +130,5 @@ h2{font:500 clamp(36px,7vw,58px)/1.02 Fraunces,serif;letter-spacing:-.015em;marg
 .pg-l .quote p{font-size:1.45em}
 
 .top .home{font:500 14px Inter,sans-serif;font-style:normal;letter-spacing:.01em}
+
+.peek{text-align:center;margin-top:26px}.peek a{display:inline-block;padding:12px 6px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:5px}.peek i{font-style:normal;color:#E8622E}

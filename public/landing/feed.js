@@ -87,7 +87,7 @@ var line=track.querySelector('.line');
 STOPS.forEach(function(s,k){var d=document.createElement('i');d.className='stop';d.style.left=(k/(STOPS.length-1)*100)+'%';track.appendChild(d);});
 var cur=-1,auto=null,touched=false;
 function setStop(k){k=Math.max(0,Math.min(STOPS.length-1,k));if(k===cur)return;cur=k;var s=STOPS[k],t=TRI[s.t];
- knob.style.left=(k/(STOPS.length-1)*100)+'%';track.setAttribute('aria-valuenow',s.w);track.setAttribute('aria-valuetext','week '+s.w+', size of '+s.n);
+ knob.style.left=(k/(STOPS.length-1)*100)+'%';track.setAttribute('aria-valuenow',s.w);track.setAttribute('aria-valuetext',s.lab?s.lab+', '+s.nm:'week '+s.w+', size of '+s.n);
  gw.style.setProperty('--g',t.g);gw.style.setProperty('--gs',t.gs);gw.style.setProperty('--gcol',t.col);gamb.style.setProperty('--c',t.c);
  fruit.innerHTML=cute(F[s.f],s.f);fruit.style.setProperty('--fs',s.s);fruit.classList.remove('swap');void fruit.offsetWidth;fruit.classList.add('swap');
  wkEl.textContent=s.lab||'week '+s.w;cmEl.textContent=s.cm||'';fn.textContent=s.nm||'size of '+s.n;bn.textContent=s.b;
@@ -352,12 +352,15 @@ function setRems(list){if(!list){REM=PREGREM;car.innerHTML=PREGHTML;}else{REM=li
 var CALM={pregnant:'Everyday Calm',trying:'Everyday Calm',postpartum:'Night Feed Calm blend',little:'After Bedtime Calm blend'};
 function CALMN(){return CALM[ME.s]||CALM.pregnant;}
 var GT={pregnant:['Forty weeks, one glow.','Drag it. Watch your baby grow.'],trying:['Every cycle, one glow.','Drag it. See what is ahead.'],postpartum:['Your fourth trimester, one glow.','Drag it. Look how far you have come.'],little:['Every stage, one glow.','Drag it. Watch them grow.']};
+/* the slider and its button speak her season, not pregnancy weeks */
+var GA={pregnant:'Pregnancy week',trying:'Cycle day',postpartum:'Time since birth',little:'Baby stage'},GC={trying:'see your cycle inside',postpartum:'see your recovery inside',little:'see your stage inside'};
 function applySeason(){var d=SEAS[ME.s];STOPS=d||PREG;
  [].forEach.call(track.querySelectorAll('.stop'),function(e){e.remove();});
  STOPS.forEach(function(x,j){var i=document.createElement('i');i.className='stop';i.style.left=(j/(STOPS.length-1)*100)+'%';track.appendChild(i);});
  touched=false;cur=-1;var k=ME.s?0:1;if(ME.s==='pregnant')STOPS.forEach(function(st,j){if(st.w<=ME.w)k=j;});setStop(k);
  var g=GT[ME.s]||GT.pregnant;document.getElementById('gh').textContent=g[0];document.getElementById('gsub').textContent=g[1];
- setRems(SREM[ME.s]);var gb=document.querySelector('#glowbtn .txt');if(gb&&ME.s==='pregnant')gb.textContent='see week '+ME.w+' inside · 7 days free';}
+ setRems(SREM[ME.s]);track.setAttribute('aria-label',GA[ME.s]||GA.pregnant);
+ var gb=document.querySelector('#glowbtn .txt');if(gb)gb.textContent=(ME.s==='pregnant'?'see week '+ME.w+' inside':GC[ME.s]||'see your week inside')+' · 7 days free';}
 function pop(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,c=['#F2B647','#E8622E','#B5386B','#2C9C8F','#FBEEE0'];
  for(var i=0;i<16;i++){var d=document.createElement('i'),a=Math.random()*6.28,m=60+Math.random()*70;d.className='cf';
   d.style.cssText='left:'+x+'px;top:'+y+'px;background:'+c[i%5]+';--tx:'+(Math.cos(a)*m).toFixed(0)+'px;--ty:'+(Math.sin(a)*m-20).toFixed(0)+'px;--r:'+Math.floor(Math.random()*540)+'deg';
