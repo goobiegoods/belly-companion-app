@@ -15,7 +15,7 @@ let days = cut('<section class="day" id="d1"', '<section class="day" id="d4"')
   .replace('<a class="dn next" href="#d4"><span>Day 04</span><i>→</i></a>', '<a class="dn next" href="#buy"><span>Day 04</span><i>→</i></a>');
 const buy = `<section id="buy" class="glowbg grain pg end"><div class="dnum serif" style="opacity:.9">04</div><h2 class="serif w">Day 4 is <span class="acc">waiting.</span></h2>
   <p class="sub">27 more days like these. Plus The Herbivore shopping list, the remedy shelf, five warm recipes and the 30-day check to print.</p>
-  <div class="card bella"><div class="orb" style="--s:40px"></div><div><span class="mono" style="color:var(--ember)">The First 30 · one time</span><h4 class="serif">$29, or $24 with code MAMA5. Instant download. No subscription.</h4></div><a class="pill" href="/first30#buy">Get all 30 days <i>→</i></a></div>
+  <div class="card bella"><div class="orb" style="--s:40px"></div><div><span class="mono" style="color:var(--ember)">The First 30 · one time</span><h4 class="serif">$24. Instant download. No subscription.</h4></div><a class="pill" href="/first30#buy">Get all 30 days <i>→</i></a></div>
   <p class="mono" style="color:#FBEEE066;margin-top:40px;font-size:10px">© 2026 Belly · The First 30 · Vol. 01 · meetbelly.com</p></section>`;
 const out = head + cover + '<main id="book">\n ' + week + days + buy + '\n</main><script src="/first30/preview.js" defer></script>\n</body></html>';
 writeFileSync(new URL('../public/first30/preview.html', import.meta.url), out);

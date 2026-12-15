@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
-  signBonus,
-  verifyBonus,
-  BONUS_WINDOW_MS,
-  BONUS_GRACE_MS,
   variantFor,
   cleanEmail,
   cleanStage,
@@ -11,6 +7,7 @@ import {
   checkoutAllowed,
   originAllowed,
 } from "../../api/_lib/funnel";
+import { EBOOKS } from "../../api/ebook-checkout";
 
 const env = { ...process.env };
 beforeEach(() => {
@@ -20,36 +17,22 @@ afterEach(() => {
   process.env = { ...env };
 });
 
-describe("bonus token (server-enforced 5-minute window)", () => {
-  it("accepts a fresh token", async () => {
-    const { token } = await signBonus();
-    expect(await verifyBonus(token)).toBe(true);
-  });
-  it("rejects after window + grace", async () => {
-    const t0 = Date.now();
-    const { token } = await signBonus(t0);
-    expect(await verifyBonus(token, t0 + BONUS_WINDOW_MS + BONUS_GRACE_MS - 1)).toBe(true);
-    expect(await verifyBonus(token, t0 + BONUS_WINDOW_MS + BONUS_GRACE_MS + 1)).toBe(false);
-  });
-  it("rejects tampered payloads and foreign signatures", async () => {
-    const { token } = await signBonus();
-    const [p, s] = token.split(".");
-    const forged = btoa(JSON.stringify({ k: "bonus", exp: Date.now() + 1e12 })).replace(/=+$/, "");
-    expect(await verifyBonus(`${forged}.${s}`)).toBe(false);
-    expect(await verifyBonus(`${p}.AAAA${s.slice(4)}`)).toBe(false);
-    process.env.FUNNEL_SIGNING_SECRET = "another-secret-another-secret-another-1";
-    expect(await verifyBonus(token)).toBe(false);
-  });
-  it("rejects junk", async () => {
-    for (const j of [undefined, null, "", "a.b", 42, "x".repeat(500)]) expect(await verifyBonus(j)).toBe(false);
-  });
-});
-
 describe("pricing comes from server config only", () => {
   it("unknown variants fall back to the founding $89/yr offer", () => {
     expect(variantFor("zzz").unitAmount).toBe(8900);
     expect(variantFor(undefined).trialDays).toBe(7);
-    expect(variantFor("a").bonusTrialDays).toBe(14);
+  });
+  it("one offer everywhere: 7 days free, then $89 a year (no 14-day offer)", () => {
+    const v = variantFor("a");
+    expect(v.trialDays).toBe(7);
+    expect(v.unitAmount).toBe(8900);
+    expect(v.interval).toBe("year");
+    expect(JSON.stringify(v)).not.toMatch(/14|bonus/i);
+  });
+  it("The First 30 is $24 flat: no code needed, and no code changes it", () => {
+    expect(EBOOKS.first30.cents).toBe(2400);
+    expect(EBOOKS.first30.name).toBe("The First 30");
+    expect(EBOOKS.first30.noCodes).toBe(true);
   });
 });
 

@@ -13,10 +13,9 @@ The build fails loudly if a wired-up string in the design changed.
 
 1. Visitor picks a path (`?t=pregnant|trying|postpartum|little`). `funnel.js` strips
    `t`/`s` from the URL **before** the Meta Pixel loads.
-2. Trial / founding / bonus → email → `POST /api/funnel-checkout` → Stripe-hosted checkout.
+2. Trial / founding → email → `POST /api/funnel-checkout` → Stripe-hosted checkout.
    The server decides price + trial (`api/_lib/funnel.ts → VARIANTS`).
-   - Bonus (14 days free) only with a server-signed token from `/api/funnel-bonus`
-     (5 min + 2 min grace).
+   - One offer everywhere: 7 days free, then $89 a year. There is no 14-day offer and no end card.
    - One trial per person. Active members get a sign-in link instead of a second sub.
 3. `checkout.session.completed` → `api/stripe-webhook.ts → fulfillFunnel`. It finds the
    account by email (or creates it, no password), sets premium, then emails a one-tap
@@ -66,7 +65,7 @@ Never commit these. Existing vars (`VITE_SUPABASE_*`, `VITE_POSTHOG_*`) stay as 
 
 - Tea blends, Golden Elixir, remedies, kit, recipe e-book and courses are placeholders.
   All of them show **sold out / coming soon**, with no prices.
-- Finale bonus = **14 days free only** (e-book dropped; e-books will be added later as store items — the recipe-book screen is "coming soon · notify me" to measure demand).
+- No finale bonus (removed 2026-12-15). The First 30 is $24 flat, no code. Remedy cards are 30c remedies on Amazon only (affiliate, disclosed on each card). The honey elixirs are off sale.
 - No price-lock promise anywhere ("locked for life" removed).
 - Homeopathic remedies — **confirmed**: keep "Traditionally used to support…" wording, shown as
   sold out with "notify me" (demand tracked per remedy in `funnel_waitlist_counts`).

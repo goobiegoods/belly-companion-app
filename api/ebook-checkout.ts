@@ -5,8 +5,9 @@ export const config = { runtime: 'edge' };
 import { getStripe } from './_lib/stripe.js';
 import { cleanEmail, checkoutAllowed, originAllowed, limited, clientIp, fjson, landingUrl, cleanAttr } from './_lib/funnel.js';
 
-export const EBOOKS: Record<string, { name: string; cents: number; path: string }> = {
-  first30: { name: 'The First 30 · Belly field guide (e-book)', cents: 2900, path: '/first30' },
+// noCodes: the price shown is the price paid, with nothing to type (The First 30 is $24 flat).
+export const EBOOKS: Record<string, { name: string; cents: number; path: string; noCodes?: boolean }> = {
+  first30: { name: 'The First 30', cents: 2400, path: '/first30', noCodes: true },
   solids: { name: 'Solids in 7 Days · Belly guide (e-book)', cents: 2900, path: '/solids' },
   recipes: { name: 'The Belly Recipe Book (e-book)', cents: 1900, path: '/recipes' },
 };
@@ -17,14 +18,15 @@ export default async function handler(req: Request) {
   if (!originAllowed(req)) return fjson({ error: 'Forbidden' }, 403);
   if (limited(`ebook:${clientIp(req)}`, 12)) return fjson({ error: 'Too many tries. Give it a minute.' }, 429);
   const allowed = checkoutAllowed();
-  if (!allowed.ok) return fjson({ error: 'Checkout is unavailable right now.', code: allowed.reason }, 503);
+  if (allowed.ok === false) return fjson({ error: 'Checkout is unavailable right now.', code: allowed.reason }, 503);
 
   try {
     const body = (await req.json().catch(() => ({}))) as { product?: string; code?: string; email?: string; attr?: unknown };
     const attr = cleanAttr(body.attr);
     const product = EBOOKS[String(body.product || '')];
     if (!product) return fjson({ error: 'Unknown product' }, 400);
-    const code = String(body.code || '').trim().toUpperCase().slice(0, 24);
+    // Old cached pages may still send MAMA5 for The First 30: ignore it, the flat price stands.
+    const code = product.noCodes ? '' : String(body.code || '').trim().toUpperCase().slice(0, 24);
     const off = code ? CODES[code] : 0;
     if (code && !off) return fjson({ error: 'That code isn’t valid.', code: 'bad_code' }, 400);
     const email = cleanEmail(body.email);
