@@ -72,7 +72,8 @@
       var qd = queue; queue = []; qd.forEach(function (x) { var p = x[1] || {}; p._at = x[2]; send(x[0], p); });
     });
 
-  var product = (location.pathname.split('/')[1] || 'home').slice(0, 20);
+  // The free preview is its own page in reports, so its readers never count as sales-page views.
+  var product = /^\/first30\/preview/.test(location.pathname) ? 'first30_preview' : (location.pathname.split('/')[1] || 'home').slice(0, 20);
   send('ebook_page_view', { product: product });
   var t0 = Date.now(), sent15 = false;
   function engaged() { if (!sent15 && Date.now() - t0 >= 15000 && document.visibilityState === 'visible') { sent15 = true; send('ebook_engaged_15s', { product: product }); } }
