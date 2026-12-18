@@ -146,7 +146,8 @@ h2{font-size:clamp(28px,8vw,40px)}
 .car::-webkit-scrollbar{display:none}
 .card{flex:0 0 60%;scroll-snap-align:center;border-radius:26px;padding:18px 16px 16px;background:rgba(251,238,224,.07);border:1px solid rgba(251,238,224,.14);text-align:left;transition:transform .35s,opacity .35s;opacity:.55;transform:scale(.92)}
 .card.on{opacity:1;transform:none;border-color:rgba(242,182,71,.45)}
-.bot{height:130px;display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:12px}
+.bot{height:130px;height:clamp(60px,calc(100vh - 640px),130px);height:clamp(60px,calc(100dvh - 640px),130px);display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:12px}
+.bot .v{max-height:calc(100% - 18px)}
 .v{width:46px;border-radius:9px 9px 13px 13px;position:relative;animation:float 6s ease-in-out infinite}
 .v::before{content:"";position:absolute;top:-16px;left:50%;width:24px;height:18px;margin-left:-12px;border-radius:4px;background:var(--deep)}
 .v::after{content:"30c";position:absolute;left:6px;right:6px;top:38%;padding:5px 0;border-radius:3px;background:var(--cream);color:var(--wine);font:500 9px var(--mono);text-align:center}
@@ -224,7 +225,7 @@ h2{font-size:clamp(28px,8vw,40px)}
 @keyframes rot{to{transform:rotate(360deg)}}
 button:focus-visible,.track:focus-visible,.card:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 
-@media (max-height:720px){.scene{padding-top:84px}.boxstage,.bookstage{transform:scale(.82)}.gorb{width:min(50vw,190px);height:min(50vw,190px)}.bot{height:100px}}
+@media (max-height:720px){.scene{padding-top:84px}.boxstage,.bookstage{transform:scale(.82)}.gorb{width:min(50vw,190px);height:min(50vw,190px)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 /* scan */
 .vf{position:relative;width:min(100%,300px,calc((100vh - 360px) * .75));width:min(100%,300px,calc((100dvh - 360px) * .75));aspect-ratio:3/4;border-radius:32px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#3a2530 0%,#1b0f1c 70%);border:1px solid rgba(251,238,224,.16);box-shadow:0 30px 70px rgba(0,0,0,.55)}
