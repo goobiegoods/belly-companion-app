@@ -308,7 +308,7 @@ veil.onclick=function(){if(!busy)closeS(false);};
  var t=s.querySelector('.thumb'),f=s.querySelector('.fill'),tx=s.querySelector('.txt'),x=0,x0=0,max=0,drag=false,mv=0,sx=0,T='transform .3s, width .3s';
  function set(v){x=Math.max(0,Math.min(max,v));t.style.transform='translateX('+x+'px)';f.style.width=(54+x)+'px';tx.style.opacity=1-Math.min(1,x/(max*.6));}
  s._reset=function(){t.style.transition=f.style.transition=T;set(0);};
- function fire(){if(navigator.vibrate)navigator.vibrate(12);if(s.dataset.offer==='first30'){placeSave();location.href='/first30';return;}if(s.dataset.offer==='book'){BF.track('recipes_click',{});placeSave();location.href='/recipes';return;}
+ function fire(){if(navigator.vibrate)navigator.vibrate(12);if(s.dataset.offer==='first30'){placeSave();location.href='/first30';return;}if(s.dataset.offer==='solids'){placeSave();location.href='/solids';return;}if(s.dataset.offer==='book'){BF.track('recipes_click',{});placeSave();location.href='/recipes';return;}
   /* teardown #2: the $89 slider works before the scratch. Play the reveal and open the trial sheet in one move. */
   if(s.dataset.offer==='year'&&!scr1.revealed){scr1.init();scr1.reveal();}
   var o=OFFERS[s.dataset.offer](s);if(!o){setTimeout(s._reset,400);return;}openS(o,s);}
@@ -572,8 +572,19 @@ function factsStart(n){factsStop();var sc=document.querySelector('[data-n="'+n+'
 function factsStop(){clearInterval(factT);factT=null;}
 function onScene(n){if(n==='jar')factsStart(n);else factsStop();if(n!=='scan')scanRun++;}
 
+/* ---------- guide scene: The First 30, or Solids in 7 Days for little ones ---------- */
+var GS=document.querySelector('[data-n="first30"]'),GS0=null;
+function setGuide(){var q=function(c){return GS.querySelector(c);},ch=GS.querySelectorAll('.chip'),sl=q('.slide'),
+ el=[ch[0],ch[1],ch[2],q('.f30m'),q('.t1'),q('.t2'),q('.cv .sm'),q('.copy .mono'),q('.copy h2'),q('.copy .sub'),q('.f30w'),sl.querySelector('.txt')];
+ if(!GS0)GS0=el.map(function(e){return e.innerHTML;});
+ var so=ME.s==='little',h=so?['<b>01</b>avocado','<b>05</b>finger foods','<b>07</b>the full day',new Array(8).join('<i class="f"></i>'),'Solids in','7','belly · week-one guide',
+  'new · week-one guide','Solids in seven days.','One food a day. One calm week. No more 3am googling.','<span>first taste</span><span>tiny lumps</span><span>egg day</span><span>fridge sheet</span>','slide to open · $29']:GS0;
+ el.forEach(function(e,i){e.innerHTML=h[i];});
+ sl.dataset.offer=so?'solids':'first30';sl.querySelector('.thumb').setAttribute('aria-label',so?'Get Solids in 7 Days':'Get The First 30');
+ GS.setAttribute('aria-label',so?'Solids in 7 Days e-book':'The First 30 e-book');}
+
 /* ---------- apply a path ---------- */
-function applyTK(){var T=TKC();buildLens();
+function applyTK(){var T=TKC();buildLens();setGuide();
  var off=document.querySelector('#offer .copy h2');if(off)off.innerHTML=T.offer;
  var js=document.querySelector('[data-n="jar"]');js.querySelector('.copy h2').innerHTML=T.tea.h;js.querySelector('.copy .sub').innerHTML=T.tea.sub;
  js.querySelector('.bens').innerHTML=T.tea.bens.map(function(b){return '<span>'+b+'</span>';}).join('');
