@@ -302,6 +302,7 @@ pay.addEventListener('click',function(){if(pay.textContent==='Close')return;subm
 semail.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit();}});
 document.getElementById('cancel').onclick=function(){busy=false;closeS(false);};
 veil.onclick=function(){if(!busy)closeS(false);};
+addEventListener('keydown',function(e){if(e.key==='Escape'&&!busy&&sheet.classList.contains('on'))closeS(false);});
 
 /* ---------- slide-to-act ---------- */
 [].forEach.call(document.querySelectorAll('.slide'),function(s){
