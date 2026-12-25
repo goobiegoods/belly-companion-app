@@ -5,6 +5,10 @@
       "destination": "/recipes/index.html"
     },
     {
+      "source": "/access",
+      "destination": "/first30/access.html"
+    },
+    {
       "source": "/first30/access",
       "destination": "/first30/access.html"
     },
