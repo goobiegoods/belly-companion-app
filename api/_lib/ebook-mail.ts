@@ -12,6 +12,7 @@ export async function sendEbookEmail(session: Stripe.Checkout.Session, again = f
   if (!email || !name) { console.log('ebook: missing email or product', session.id); return null; }
   const base = (process.env.LANDING_URL || 'https://meetbelly.com').replace(/\/+$/, '');
   const link = `${base}/api/ebook?sid=${encodeURIComponent(session.id)}`;
+  const access = product === 'first30' ? 'meetbelly.com/first30/access' : 'meetbelly.com/access';
   const html = layout({
     preheader: again ? `Here's your link to ${name} again.` : `${name} is yours. Open it tonight, mama.`,
     icon: '',
@@ -31,13 +32,16 @@ export async function sendEbookEmail(session: Stripe.Checkout.Session, again = f
       ...(!again && product === 'first30'
         ? [{ icon: '', title: 'Warm bowls for the month', text: 'The Belly Recipe Book, $19, one-time: meetbelly.com/recipes' }]
         : []),
+      ...(!again && product === 'solids'
+        ? [{ icon: '', title: 'After day seven', text: 'Bowls baby can share with you. The Belly Recipe Book, $19, one-time: meetbelly.com/recipes' }]
+        : []),
     ],
     cta: { label: `Open ${name}`, url: link },
-    note: `Receipt: ${name} · one-time purchase · no subscription. Lost this email? Get your link any time at meetbelly.com/first30/access`,
+    note: `Receipt: ${name} · one-time purchase · no subscription. Lost this email? Get your link any time at ${access}`,
     signoff: true,
     footer: { reason: `You're getting this because you bought ${name}.` },
   });
-  const text = `Hi mama, it's Bella. ${name} is yours.\n\nOpen it: ${link}\n\nKeep this email, that link is your copy forever. Lost it? meetbelly.com/first30/access\n\n— Bella, Belly`;
+  const text = `Hi mama, it's Bella. ${name} is yours.\n\nOpen it: ${link}\n\nKeep this email, that link is your copy forever. Lost it? ${access}\n\n— Bella, Belly`;
   // Automatic delivery retries share a key; explicit customer resends are independent.
   const providerId = await sendEmail(email, again ? `Your link to ${name}` : `${name} is yours, mama`, html, text,
     again ? {} : { idempotencyKey: `belly-ebook-fulfill/${session.id}` });
