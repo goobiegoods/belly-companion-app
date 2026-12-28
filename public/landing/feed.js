@@ -350,8 +350,8 @@ little:[['Chamomilla 30c','Traditionally used to support rest','#7a5410','#d69a2
 function setRems(list){if(!list){REM=PREGREM;car.innerHTML=PREGHTML;}else{REM=list.map(function(r){return{n:r[0],f:r[1],c:[r[2],r[3]]};});
  car.innerHTML=REM.map(remCard).join('');}
  cards=[].slice.call(car.children);cards.forEach(function(c){c.addEventListener('click',function(){car.scrollTo({left:c.offsetLeft-(car.clientWidth-c.offsetWidth)/2,behavior:'smooth'});});});pickRem(0);car._c=0;}
-var CALM={pregnant:'Everyday Calm',trying:'Everyday Calm',postpartum:'Night Feed Calm blend',little:'After Bedtime Calm blend'};
-function CALMN(){return CALM[ME.s]||CALM.pregnant;}
+// The checkout names the same blend the mom just read about on her stage's tea card.
+function CALMN(){return String(TKC().tea.n).replace(/&amp;/g,'&');}
 var GT={pregnant:['Forty weeks, one glow.','Drag it. Watch your baby grow.'],trying:['Every cycle, one glow.','Drag it. See what is ahead.'],postpartum:['Your fourth trimester, one glow.','Drag it. Look how far you have come.'],little:['Every stage, one glow.','Drag it. Watch them grow.']};
 /* the slider and its button speak her season, not pregnancy weeks */
 var GA={pregnant:'Pregnancy week',trying:'Cycle day',postpartum:'Time since birth',little:'Baby stage'},GC={trying:'see your cycle inside',postpartum:'see your recovery inside',little:'see your stage inside'};
