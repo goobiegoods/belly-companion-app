@@ -12,19 +12,34 @@ import { dbSelect, dbUpdate, dbUpsert } from './stripe.js';
 const GRAPH = 'https://graph.facebook.com/v25.0';
 
 export class MetaError extends Error {}
+/** Meta did not answer in time: the call may still have gone through, so reconcile before trying again. */
+export class MetaTimeout extends MetaError {}
 
 async function graph<T = any>(
   path: string,
-  opts: { method?: 'GET' | 'POST' | 'DELETE'; params?: Record<string, string>; token: string },
+  opts: { method?: 'GET' | 'POST' | 'DELETE'; params?: Record<string, string>; token: string; timeoutMs?: number },
 ): Promise<T> {
   const method = opts.method || 'GET';
   const params = new URLSearchParams({ ...(opts.params || {}), access_token: opts.token });
   const url = method === 'GET' ? `${GRAPH}${path}?${params}` : `${GRAPH}${path}`;
-  const resp = await fetch(url, {
-    method,
-    headers: method === 'GET' ? undefined : { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: method === 'GET' ? undefined : params.toString(),
-  });
+  // Dec 14: a slow Meta call let the edge function die mid-publish (FUNCTION_INVOCATION_TIMEOUT), so the row
+  // never learned what went out. Abort first and answer, so the caller can mark the row "processing" and reconcile.
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 12_000);
+  let resp: Response;
+  try {
+    resp = await fetch(url, {
+      method,
+      headers: method === 'GET' ? undefined : { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: method === 'GET' ? undefined : params.toString(),
+      signal: ctl.signal,
+    });
+  } catch (e) {
+    if (ctl.signal.aborted) throw new MetaTimeout(`${path}: no answer from Meta in time`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   const body = (await resp.json().catch(() => ({}))) as any;
   if (!resp.ok || body?.error) {
     const msg = body?.error?.message || `HTTP ${resp.status}`;
@@ -109,8 +124,26 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
   const wantFb = post.platforms.includes('facebook');
   const wantIg = post.platforms.includes('instagram');
 
+  let pending = false;
   try {
     if (wantFb && !post.fb_post_id) {
+      // Reconcile first: a run that died after Meta accepted the post must not post it twice.
+      const existing = await findExistingFb(a, post);
+      if (existing) {
+        patch.fb_post_id = existing;
+        await dbUpdate(`social_posts?id=eq.${encodeURIComponent(post.id)}`, { fb_post_id: existing, updated_at: new Date().toISOString() });
+      }
+    }
+    if (wantFb && !post.fb_post_id && !patch.fb_post_id && post.status === 'processing') {
+      // A row left "processing" with no Facebook id timed out mid-post. Not finding it yet is not proof it never
+      // went out (a video can still be processing), so never re-post: wait, then hand it to a person.
+      const since = Date.parse(post.scheduled_at ?? '') || 0;
+      if (since && Date.now() - since > IG_STUCK_HOURS * 3600_000) {
+        throw new MetaError(`outcome unknown after a timeout; check the Page by hand before re-posting`);
+      }
+      pending = true;
+    }
+    if (wantFb && !post.fb_post_id && !patch.fb_post_id && !pending) {
       let r: any;
       if (post.media_type === 'image' && post.media_url) {
         r = await graph(`/${a.pageId}/photos`, { method: 'POST', token: a.pageToken, params: { url: post.media_url, caption: post.caption } });
@@ -124,12 +157,17 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
       await dbUpdate(`social_posts?id=eq.${encodeURIComponent(post.id)}`, { fb_post_id: patch.fb_post_id, updated_at: new Date().toISOString() });
     }
   } catch (e) {
-    errors.push(`Facebook: ${(e as Error).message}`);
+    if (e instanceof MetaTimeout) pending = true; // next run looks it up instead of re-posting
+    else errors.push(`Facebook: ${(e as Error).message}`);
   }
 
-  let igPending = false;
+  let igPending = pending;
   try {
-    if (wantIg && !post.ig_media_id) {
+    if (wantIg && !post.ig_media_id && !pending) {
+      const existing = await findExistingIg(a, post);
+      if (existing) patch.ig_media_id = existing;
+    }
+    if (wantIg && !post.ig_media_id && !patch.ig_media_id && !pending) {
       if (!a.igId) throw new MetaError('No Instagram account is linked to the Page');
       if (!post.media_url || post.media_type === 'text') throw new MetaError('Instagram needs an image or a video');
       let container = post.ig_container_id;
@@ -166,7 +204,8 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
       }
     }
   } catch (e) {
-    errors.push(`Instagram: ${(e as Error).message}`);
+    if (e instanceof MetaTimeout) igPending = true;
+    else errors.push(`Instagram: ${(e as Error).message}`);
   }
 
   const fbDone = !wantFb || Boolean(patch.fb_post_id || post.fb_post_id);
@@ -186,6 +225,36 @@ export async function publishPost(post: SocialPost): Promise<{ status: string; e
     fb_post_id: (patch.fb_post_id as string | undefined) ?? post.fb_post_id ?? null,
     ig_media_id: (patch.ig_media_id as string | undefined) ?? post.ig_media_id ?? null,
   };
+}
+
+const sameText = (x?: string | null, y?: string | null) =>
+  (x || '').replace(/\s+/g, ' ').trim() === (y || '').replace(/\s+/g, ' ').trim();
+
+/** Earliest moment this row could have gone out: two hours before its slot (or the last day if unscheduled). */
+function postedSince(post: SocialPost): number {
+  const slot = Date.parse(post.scheduled_at ?? '');
+  return (Number.isFinite(slot) ? slot : Date.now() - 24 * 3600_000) - 2 * 3600_000;
+}
+
+/** A Page post/video with this exact caption since the slot, if one already exists. */
+async function findExistingFb(a: MetaAccounts, post: SocialPost): Promise<string | null> {
+  const reel = post.media_type === 'reel';
+  const r = await graph<{ data?: any[] }>(`/${a.pageId}/${reel ? 'videos' : 'posts'}`, {
+    token: a.pageToken,
+    params: { fields: reel ? 'id,description,created_time' : 'id,message,created_time', limit: '25' },
+  });
+  const since = postedSince(post);
+  const hit = (r.data || []).find((p) => Date.parse(p.created_time) >= since && sameText(reel ? p.description : p.message, post.caption));
+  return hit ? String(hit.id) : null;
+}
+
+/** An Instagram post with this exact caption since the slot, if one already exists. */
+async function findExistingIg(a: MetaAccounts, post: SocialPost): Promise<string | null> {
+  if (!a.igId) return null;
+  const r = await graph<{ data?: any[] }>(`/${a.igId}/media`, { token: a.pageToken, params: { fields: 'id,caption,timestamp', limit: '25' } });
+  const since = postedSince(post);
+  const hit = (r.data || []).find((m) => Date.parse(m.timestamp) >= since && sameText(m.caption, post.caption));
+  return hit ? String(hit.id) : null;
 }
 
 export async function getPost(id: string): Promise<SocialPost | null> {
