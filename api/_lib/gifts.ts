@@ -7,12 +7,12 @@ import { layout, plain, esc } from './emails.js';
 import { cleanEmail, sendEmail, findOrCreateUser, magicLinkFor, subscriptionHistory, appUrl } from './funnel.js';
 
 // ------------------------------------------------------------------ catalog
-// Prices live on the server only. "both" is simply the two added together.
+// Prices live on the server only. "both" is the bundle: $99 instead of $113.
 export type GiftKind = 'first30' | 'year' | 'both';
 export const GIFTS: Record<GiftKind, { name: string; cents: number; book: boolean; year: boolean }> = {
   first30: { name: 'The First 30', cents: 2400, book: true, year: false },
   year: { name: 'A year with Bella', cents: 8900, book: false, year: true },
-  both: { name: 'The First 30 + a year with Bella', cents: 11300, book: true, year: true },
+  both: { name: 'The First 30 + a year with Bella', cents: 9900, book: true, year: true },
 };
 export const isGiftKind = (k: unknown): k is GiftKind => typeof k === 'string' && k in GIFTS;
 export const YEAR_DAYS = 365;
@@ -259,7 +259,7 @@ const DAY = 86_400_000;
 /**
  * Starts her year. Account is the email the gift was sent to (never a different one),
  * so a forwarded link can only ever help her. If she already pays for Belly, the gift
- * becomes a credit on her Stripe balance, so her next renewal is covered.
+ * becomes a credit on her Stripe balance worth one full year ($89), so her next renewal is covered.
  */
 export async function claimYear(g: GiftRow): Promise<{ emailHint: string; already: boolean }> {
   const hint = g.to_email.replace(/^(.)[^@]*(@.*)$/, (_m, a: string, d: string) => `${a}•••${d}`);
@@ -278,7 +278,7 @@ export async function claimYear(g: GiftRow): Promise<{ emailHint: string; alread
   if (hist.active && hist.customerId) {
     await getStripe().customers.createBalanceTransaction(
       hist.customerId,
-      { amount: -g.amount_cents + (GIFTS[g.kind].book ? GIFTS.first30.cents : 0), currency: 'usd', description: `Gift from ${g.from_name}: a year of Belly` },
+      { amount: -GIFTS.year.cents, currency: 'usd', description: `Gift from ${g.from_name}: a year of Belly` },
       { idempotencyKey: `belly-gift-credit/${g.id}` },
     );
     credited = hist.customerId;

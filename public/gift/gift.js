@@ -4,7 +4,7 @@
   var GIFTS = {
     first30: { name: 'The First 30', price: 24 },
     year: { name: 'A year with Bella', price: 89 },
-    both: { name: 'The First 30 + a year with Bella', price: 113 }
+    both: { name: 'The First 30 + a year with Bella', price: 99 }
   };
   var q = new URLSearchParams(location.search);
   var DEMO = q.get('demo') === '1' || window.BELLY_GIFT_DEMO === true;

@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { GIFTS, cleanName, cleanNote, cleanDeliverOn, todayPT, newToken, isToken, recipientEmail, gifterEmail, publicView } from "../../api/_lib/gifts";
 
 describe("gift prices come from the server", () => {
-  it("First 30 $24, a year $89, both $113", () => {
+  it("First 30 $24, a year $89, the bundle $99", () => {
     expect(GIFTS.first30.cents).toBe(2400);
     expect(GIFTS.year.cents).toBe(8900);
-    expect(GIFTS.both.cents).toBe(GIFTS.first30.cents + GIFTS.year.cents);
+    expect(GIFTS.both.cents).toBe(9900);
   });
 });
 
@@ -41,9 +41,9 @@ describe("gift emails", () => {
     expect(m.subject).toBe("Aunt Rose sent you a gift");
   });
   it("the receipt says nothing renews on the gifter's card", () => {
-    const m = gifterEmail({ from_name: "A", to_name: "B", token: t, kind: "both", amount_cents: 11300, deliver_on: "2027-02-14", note: "" }, false);
+    const m = gifterEmail({ from_name: "A", to_name: "B", token: t, kind: "both", amount_cents: 9900, deliver_on: "2027-02-14", note: "" }, false);
     expect(m.text).toMatch(/never renews on your card/);
-    expect(m.text).toContain("$113");
+    expect(m.text).toContain("$99");
   });
   it("no banned words in any gift copy", () => {
     const all = [recipientEmail({ from_name: "A", to_name: "B", token: t }).text,
