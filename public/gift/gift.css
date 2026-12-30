@@ -129,7 +129,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--cream);background:var(--
 .lift .spark{animation:burst 1.8s cubic-bezier(.15,.6,.3,1) var(--dl) forwards}
 @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
 /* 3 · the lantern */
-.lantern{position:fixed;left:50%;top:44%;z-index:9;width:46px;height:62px;margin-left:-23px;opacity:0;pointer-events:none}
+.lantern{position:absolute;left:50%;top:44vh;z-index:9;width:46px;height:62px;margin-left:-23px;opacity:0;pointer-events:none}
 .lantern .lb{position:absolute;inset:8px 4px 6px;border-radius:40% 40% 34% 34%/50% 50% 30% 30%;background:radial-gradient(60% 55% at 50% 60%,#FFF6DA,#FFD27A 40%,#F2A23C 75%,#E8622E);box-shadow:0 0 30px #F2B647,0 0 70px #F2B64799,0 0 120px #E8622E55}
 .lantern .lb::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:14px;margin:-4px 0 0 -5px;border-radius:50% 50% 45% 45%;background:#FFFDF2;filter:blur(2px);animation:flick 1.6s ease-in-out infinite}
 @keyframes flick{50%{transform:scale(.8,1.1);opacity:.85}}
