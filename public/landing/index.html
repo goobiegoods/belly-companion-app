@@ -586,6 +586,7 @@ html.dk .dk-phone .feed{height:100%}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/landing/bellaverse.css">
 <meta name="theme-color" content="#150A1F">
 <meta name="apple-mobile-web-app-title" content="Belly">
 </head>
@@ -611,6 +612,15 @@ html.dk .dk-phone .feed{height:100%}
     <div class="wkpick" id="wkpick"><label class="mono" for="wkin">how many weeks?</label><input type="range" id="wkin" min="4" max="40" value="20"><output id="wkout" for="wkin">week 20</output></div>
     <button class="go" id="go">Show me my Belly</button>
     <button class="cancel" id="skip">skip, just show me</button>
+  </div>
+</section>
+
+<section class="scene bv" data-n="world" id="bellaverse" aria-labelledby="bv-h">
+  <img class="bv-art" src="/bellaverse/poster.webp" alt="Bella, a small glowing light, riding a starry whale over a night garden" width="1080" height="1920" loading="lazy">
+  <div class="bv-in">
+    <h2 id="bv-h">There&rsquo;s a little world in here.</h2>
+    <p>Walk with Bella. Ride the whale. Breathe for a minute. No sign-up to play.</p>
+    <button type="button" class="bv-play">Step inside</button>
   </div>
 </section>
 
@@ -813,5 +823,6 @@ html.dk .dk-phone .feed{height:100%}
 <script src="/landing/desktop.js"></script>
 <script src="/landing/funnel.js"></script>
 <script src="/landing/feed.js"></script>
+<script src="/landing/bellaverse.js"></script>
 </body>
 </html>

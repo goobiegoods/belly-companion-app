@@ -57,6 +57,7 @@ import AdminCommunity from "./pages/admin/AdminCommunity";
 import AdminBroadcast from "./pages/admin/AdminBroadcast";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminSocial from "./pages/admin/AdminSocial";
+import Bellaverse from "./pages/Bellaverse";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -203,6 +204,7 @@ const AppContent = () => {
       <Route path="/premium-success" element={<ProtectedRoute><AppLayout><PremiumSuccess /></AppLayout></ProtectedRoute>} />
       <Route path="/recipes" element={<ProtectedRoute><AppLayout><Recipes /></AppLayout></ProtectedRoute>} />
       <Route path="/recipes/:id" element={<ProtectedRoute><FullScreenLayout><RecipeDetail /></FullScreenLayout></ProtectedRoute>} />
+      <Route path="/bellaverse" element={<ProtectedRoute><Bellaverse /></ProtectedRoute>} />
       <Route path="/breathe" element={<ProtectedRoute><FullScreenLayout><BellyBreathe /></FullScreenLayout></ProtectedRoute>} />
       <Route path="/feeding" element={<ProtectedRoute><AppLayout><FeedingTracker /></AppLayout></ProtectedRoute>} />
       {/* Founder dashboard: standalone mobile-first home at exact /admin (no

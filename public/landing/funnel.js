@@ -176,7 +176,8 @@
       ph('funnel_checkout_submit', { offer: plan });
       return post('/api/funnel-checkout', {
         offer: plan, email: email, variant: VARIANT,
-        stage: t, anonId: ANON, fbp: fbp(), fbc: fbc(), gpc: GPC, attr: attr()
+        stage: t, anonId: ANON, fbp: fbp(), fbc: fbc(), gpc: GPC, attr: attr(),
+        bv: ls.get('bellaverse-carry') || undefined // Bellaverse lights: a count and names only
       }).then(function (r) {
         if (r && r.url) pixel('InitiateCheckout', { currency: 'USD', value: 0 }, r.eventId);
         else ph('funnel_checkout_blocked', { offer: plan, code: (r && r.code) || 'unknown' });

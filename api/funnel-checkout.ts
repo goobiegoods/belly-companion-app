@@ -50,6 +50,8 @@ export default async function handler(req: Request) {
   const stage = cleanStage(body.stage);
   const anonId = cleanToken(body.anonId, 64);
   const gpc = body.gpc === true;
+  // Bellaverse lights from the landing game: a count and the names of what she found. Nothing about her.
+  const bv = typeof body.bv === 'string' && /^[\w.~]{1,300}$/.test(body.bv) ? body.bv : '';
   const fbp = gpc ? null : cleanToken(body.fbp, 200);
   const fbc = gpc ? null : cleanToken(body.fbc, 300);
   const ua = (req.headers.get('user-agent') || '').slice(0, 400);
@@ -97,7 +99,7 @@ export default async function handler(req: Request) {
       success_url: `${base}/landing/welcome.html?sid={CHECKOUT_SESSION_ID}&k=${trialDays > 0 ? 't' : 'p'}`,
       // Back to the same path + offer screen (funnel.js strips these before any pixel loads).
       cancel_url: `${base}/start?${stage ? `t=${stage}&` : ''}s=offer&v=${variant.code}&checkout=cancelled`,
-      metadata: { source: 'funnel', variant: variant.code, offer, ...(userId ? { userId } : {}), ...cleanAttr(body.attr) },
+      metadata: { source: 'funnel', variant: variant.code, offer, ...(userId ? { userId } : {}), ...cleanAttr(body.attr), ...(bv ? { bv } : {}) },
       // Expire unfinished checkouts after 2 hours so the one-time reminder email goes out the same day.
       expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
       subscription_data: {

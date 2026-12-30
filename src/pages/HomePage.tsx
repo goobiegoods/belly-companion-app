@@ -6,6 +6,7 @@ import { getCurrentWeek, getWeekData } from "@/data/pregnancyWeeks";
 import { recipes } from "@/data/recipesData";
 import { getBreathingStreak } from "@/lib/breathingStreak";
 import { SceneBackground, GhHeader, GlassCard, BellaOrb, SlideToNight } from "@/components/golden";
+import { jarCount } from "@/lib/bellaverse";
 import {
   Baby,
   ChevronRight,
@@ -94,6 +95,15 @@ export default function HomePage() {
   const weeksToGo = Math.max(0, 40 - currentWeek);
   const titleCase = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : "");
   const name = titleCase((profile?.first_name || "").split(" ")[0]) || "mama";
+
+  // Lights in her Bellaverse jar, for the card at the top. Null until she has played.
+  const [jar, setJar] = useState<number | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    jarCount(user.id).then((n) => { if (!cancelled) setJar(n); });
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Breathing streak — same source BellyBreathe/Profile use (breathing_streak table).
   const [breathStreak, setBreathStreak] = useState<number | null>(null);
@@ -191,6 +201,21 @@ export default function HomePage() {
       </GhHeader>
 
       <div style={{ padding: "12px 16px 110px" }}>
+        {/* 1a. The Bellaverse: her jar, and the way into the world */}
+        <GlassCard onClick={() => navigate("/bellaverse")} style={{ ...GOLD_GLOW, cursor: "pointer" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <BellaOrb size={40} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="gh-section-label" style={{ marginBottom: 3 }}>the bellaverse</div>
+              <p className="font-gh-serif" style={cardTitle}>
+                {jar ? `Your jar: ${jar} ${jar === 1 ? "light" : "lights"}.` : "A little world, awake when you are."}
+              </p>
+              <p style={{ fontSize: 13, color: "rgba(251,238,224,0.7)", margin: "2px 0 0" }}>Walk with Bella tonight.</p>
+            </div>
+            <ChevronRight size={18} strokeWidth={1.8} style={{ opacity: 0.6, flexShrink: 0 }} />
+          </div>
+        </GlassCard>
+
         {/* 1b. How to use Belly — shown until she opens the tour */}
         {showTourCard && (
           <button

@@ -64,6 +64,10 @@ const CantSleep = () => {
           <p style={{ fontSize: 10, color: "rgba(251,238,224,0.6)", marginBottom: 12 }}>
             {isPregnant ? `Gentle things for restless nights in week ${currentWeek}.` : "Gentle things for restless nights."}
           </p>
+          <button onClick={() => navigate("/bellaverse?start=outside")} className="rounded-full px-4 py-2 mb-3"
+            style={{ ...ctaStyle, fontSize: 12, fontFamily: BODY_FONT }}>
+            Walk outside with Bella
+          </button>
           <div className="flex gap-2">
             {visibleTabs.map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}

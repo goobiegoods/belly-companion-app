@@ -330,7 +330,7 @@ async function fulfillFunnel(session: Stripe.Checkout.Session, sub: Stripe.Subsc
 
   // 3) Magic-link welcome email (once).
   if (!order?.magic_link_sent_at) {
-    const link = await magicLinkFor(email);
+    const link = await magicLinkFor(email, session.metadata?.bv);
     const price = sub.items?.data?.[0]?.price;
     const m = signInEmail(link, {
       welcome: true,

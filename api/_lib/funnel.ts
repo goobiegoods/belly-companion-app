@@ -236,8 +236,9 @@ export async function findOrCreateUser(
   throw new Error(`create user failed: ${resp.status} ${(await resp.text().catch(() => '')).slice(0, 200)}`);
 }
 
-/** Returns a one-time token hash; the app's /auth/confirm page redeems it. */
-export async function magicLinkFor(email: string): Promise<string> {
+/** Returns a one-time token hash; the app's /auth/confirm page redeems it.
+ *  `bellaverse` is the landing game's carry (a light count and names only); the app reads it from the hash. */
+export async function magicLinkFor(email: string, bellaverse?: string): Promise<string> {
   const resp = await fetch(`${sbUrl()}/auth/v1/admin/generate_link`, {
     method: 'POST',
     headers: sbAdminHeaders(),
@@ -247,7 +248,8 @@ export async function magicLinkFor(email: string): Promise<string> {
   const j = (await resp.json()) as { hashed_token?: string; properties?: { hashed_token?: string } };
   const th = j.hashed_token ?? j.properties?.hashed_token;
   if (!th) throw new Error('generate_link returned no token');
-  return `${appUrl()}/auth/confirm?token_hash=${encodeURIComponent(th)}&type=magiclink`;
+  const carry = bellaverse && /^[\w.~]{1,300}$/.test(bellaverse) ? `#bv=${bellaverse}` : '';
+  return `${appUrl()}/auth/confirm?token_hash=${encodeURIComponent(th)}&type=magiclink${carry}`;
 }
 
 export function appUrl(): string {

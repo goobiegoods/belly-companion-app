@@ -125,6 +125,7 @@ const TopBar = ({ onBack, rightSlot, stepIndicator }: { onBack: () => void; righ
 /* ------------------------------- STEP 1 ------------------------------- */
 const IntentionStep = ({ onBack, onPick }: { onBack: () => void; onPick: (i: Intention) => void }) => {
   const [picked, setPicked] = useState<string | null>(null);
+  const navigate = useNavigate();
   const { profile } = useAuth();
   const intentions = isPregnantSeason(profile)
     ? INTENTIONS
@@ -144,6 +145,13 @@ const IntentionStep = ({ onBack, onPick }: { onBack: () => void; onPick: (i: Int
         <p style={{ fontFamily: BODY_FONT, fontSize: 11, color: "rgba(251,238,224,0.65)", textAlign: "center", marginTop: 8 }}>
           We'll personalize your session
         </p>
+        <button onClick={() => navigate("/bellaverse?start=calm")} style={{
+          display: "block", margin: "14px auto 0", minHeight: 40, padding: "0 18px", borderRadius: 999, cursor: "pointer",
+          background: "rgba(242,182,71,0.16)", border: "1px solid rgba(242,182,71,0.45)", color: "var(--cream)",
+          fontFamily: BODY_FONT, fontSize: 13, fontWeight: 500,
+        }}>
+          Or breathe with Bella in the cave
+        </button>
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10, paddingBottom: 24 }}>
           {intentions.map(i => {
             const sel = picked === i.id;
