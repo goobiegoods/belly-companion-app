@@ -37,7 +37,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--cream);background:var(--
 .pick .pr{margin-left:auto;font:500 22px Fraunces,serif;color:var(--cream);flex:none;padding-left:8px}
 .pick .pr s{display:block;font:400 13px Inter,sans-serif;color:#FBEEE077;text-align:right}
 .pick .tag{position:absolute;top:-9px;right:16px;font:700 9px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:var(--night);border-radius:999px;padding:4px 9px}
-.field{display:block;margin-top:16px}
+.field{display:block;margin-top:16px}.field[hidden]{display:none}
 .field .l{display:block;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#FBEEE0aa;margin-bottom:8px}
 .field input,.field textarea{width:100%;background:#FFFFFF0f;border:1px solid #FBEEE026;border-radius:14px;padding:15px 16px;color:var(--cream);font:400 16px Inter,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
 .field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #F2B64726}
