@@ -8,6 +8,8 @@
   };
   var q = new URLSearchParams(location.search);
   var DEMO = q.get('demo') === '1' || window.BELLY_GIFT_DEMO === true;
+  // /gift is served from /gift/index.html, so links here are absolute (the stand-alone preview keeps them relative).
+  var P = window.BELLY_GIFT_DEMO === true ? '' : '/gift/';
   var $ = function (id) { return document.getElementById(id); };
   var state = { gift: GIFTS[q.get('g')] ? q.get('g') : 'both', when: 'now' };
 
@@ -48,7 +50,7 @@
     $('sPrice').textContent = '$' + g.price;
     var peek = new URLSearchParams({ demo: '1', to: to || 'Maya', from: from || 'Aunt Rose', gift: state.gift });
     if (note.trim()) peek.set('note', note.trim());
-    $('peek').href = 'open.html?' + peek.toString();
+    $('peek').href = P + 'open.html?' + peek.toString();
     try { sessionStorage.setItem('belly_gift_peek', peek.toString()); } catch (e) {}
   }
   ['toName', 'fromName', 'note', 'day'].forEach(function (id) { $(id).addEventListener('input', render); });
@@ -70,7 +72,7 @@
       if (!String(body[need[i][0]]).trim()) { err.textContent = need[i][1]; $(need[i][0]).focus(); return; }
     }
     go.disabled = true; go.innerHTML = 'Wrapping… <i>→</i>';
-    if (DEMO) { setTimeout(function () { location.href = 'sent.html?demo=1&to=' + encodeURIComponent(body.toName) + '&from=' + encodeURIComponent(body.fromName) + '&when=' + encodeURIComponent(body.deliverOn); }, 700); return; }
+    if (DEMO) { setTimeout(function () { location.href = P + 'sent.html?demo=1&to=' + encodeURIComponent(body.toName) + '&from=' + encodeURIComponent(body.fromName) + '&when=' + encodeURIComponent(body.deliverOn); }, 700); return; }
     fetch('/api/gift-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
