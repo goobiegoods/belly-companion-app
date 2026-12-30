@@ -128,14 +128,14 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--cream);background:var(--
 .lift .spark{animation:burst 1.8s cubic-bezier(.15,.6,.3,1) var(--dl) forwards}
 @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
 /* 3 · the lantern */
-.lantern{position:absolute;left:50%;top:20%;z-index:7;width:46px;height:62px;margin-left:-23px;opacity:0;pointer-events:none}
+.lantern{position:fixed;left:50%;top:44%;z-index:7;width:46px;height:62px;margin-left:-23px;opacity:0;pointer-events:none}
 .lantern .lb{position:absolute;inset:8px 4px 6px;border-radius:40% 40% 34% 34%/50% 50% 30% 30%;background:radial-gradient(60% 55% at 50% 60%,#FFF6DA,#FFD27A 40%,#F2A23C 75%,#E8622E);box-shadow:0 0 30px #F2B647,0 0 70px #F2B64799,0 0 120px #E8622E55}
 .lantern .lb::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:14px;margin:-4px 0 0 -5px;border-radius:50% 50% 45% 45%;background:#FFFDF2;filter:blur(2px);animation:flick 1.6s ease-in-out infinite}
 @keyframes flick{50%{transform:scale(.8,1.1);opacity:.85}}
 .lantern .lt{position:absolute;left:12px;right:12px;top:2px;height:8px;border-radius:3px 3px 1px 1px;background:#B87A22}
 .lantern .lbt{position:absolute;left:14px;right:14px;bottom:1px;height:6px;border-radius:1px 1px 3px 3px;background:#B87A22}
 .lit .lantern{animation:rise 3.6s cubic-bezier(.3,.1,.2,1) forwards}
-@keyframes rise{0%{opacity:0;transform:translateY(60px) scale(.5)}20%{opacity:1}100%{opacity:1;transform:translateY(-38vh) translateX(18px) scale(.72)}}
+@keyframes rise{0%{opacity:0;transform:translateY(60px) scale(.5)}20%{opacity:1}100%{opacity:1;transform:translateY(-32vh) translateX(18px) scale(.72)}}
 .lantern-cap{position:fixed;left:0;right:0;top:calc(12vh + 44px);z-index:7;text-align:center;font:italic 400 15px Fraunces,serif;color:#FFE7A8;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 14px #F2B64799}
 .lit2 .lantern-cap{opacity:1}
 .lit .lantern{will-change:transform}
@@ -172,5 +172,5 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--cream);background:var(--
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.25s!important;transition-delay:0s!important}
-  .lit .lantern{opacity:1;transform:translateY(-38vh) scale(.72)}
+  .lit .lantern{opacity:1;transform:translateY(-32vh) scale(.72)}
 }
