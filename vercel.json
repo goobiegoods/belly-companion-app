@@ -25,6 +25,14 @@
       "destination": "/first30/index.html"
     },
     {
+      "source": "/gift/open",
+      "destination": "/gift/open.html"
+    },
+    {
+      "source": "/gift",
+      "destination": "/gift/index.html"
+    },
+    {
       "source": "/start",
       "destination": "/landing/index.html"
     },
@@ -95,6 +103,10 @@
   "crons": [
     {
       "path": "/api/social-cron",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/gift-cron",
       "schedule": "0 16 * * *"
     }
   ]

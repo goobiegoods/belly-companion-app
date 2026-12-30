@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Give Belly · For the mama you love</title><meta name="description" content="Give a new mama The First 30 and a year with Bella. She opens it like a real gift, with your note inside.">
+<meta property="og:title" content="Give Belly · For the mama you love"><meta property="og:description" content="She opens it like a real gift, with your note inside.">
+<meta property="og:image" content="https://meetbelly.com/og.jpg"><meta property="og:site_name" content="Belly"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#150A1F"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gift.css"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body class="glow"><div class="grain"></div>
+<div class="top"><a href="/start">belly</a><span class="mono">A gift from Belly</span></div>
+<main class="wrap">
+ <section class="hero">
+  <div class="mini-box" aria-hidden="true"><div class="gb"><div class="body"><div class="rv"></div><div class="rh"></div></div><div class="lid"><div class="rv"></div></div><div class="bow"><div class="tl l"></div><div class="tl r"></div><div class="lp l"></div><div class="lp r"></div><div class="kn"></div></div></div></div>
+  <h1>For the mama <span class="acc">you love.</span></h1>
+  <p class="lede">Give her the first month, covered, and a doula who is awake at 3am. She opens it like a real gift, with your note inside.</p>
+ </section>
+
+ <section class="step">
+  <div class="k"><span class="n">01</span><h2>Pick her gift</h2></div>
+  <div class="picks" role="radiogroup" aria-label="Pick her gift">
+   <button type="button" class="pick" role="radio" aria-checked="false" data-gift="first30"><span class="ic book">30</span><span><b>The First 30</b><span>One page a day for her first month home. A warm bowl, a tiny win.</span></span><span class="pr">$24</span></button>
+   <button type="button" class="pick" role="radio" aria-checked="false" data-gift="year"><span class="ic"><span class="orb" style="--s:38px"></span></span><span><b>A year with Bella</b><span>Her doula at 3am, for a full year. Never renews on your card.</span></span><span class="pr">$89</span></button>
+   <button type="button" class="pick" role="radio" aria-checked="true" data-gift="both"><span class="tag">The whole gift</span><span class="ic both"><span class="ic book">30</span><span class="orb" style="--s:30px"></span></span><span><b>Both</b><span>The book for the first month, and Bella for the whole year.</span></span><span class="pr">$113</span></button>
+  </div>
+ </section>
+
+ <section class="step">
+  <div class="k"><span class="n">02</span><h2>Write her a note</h2></div>
+  <p class="h">It’s the first thing she reads when the box opens.</p>
+  <div class="two">
+   <label class="field"><span class="l">Her name</span><input id="toName" maxlength="40" autocomplete="off" placeholder="Maya"></label>
+   <label class="field"><span class="l">From</span><input id="fromName" maxlength="40" autocomplete="given-name" placeholder="Aunt Rose"></label>
+  </div>
+  <label class="field"><span class="l">Your note</span><textarea id="note" maxlength="280" placeholder="You’re going to be the most wonderful mama. Let someone take care of you for once."></textarea><span class="cnt" id="cnt">0 / 280</span></label>
+  <div class="card-prev" aria-live="polite"><span class="mono" id="pvTo">For you</span><p class="msg ph" id="pvMsg">Your note appears here, just as she’ll see it.</p><p class="sig" id="pvSig">— with love</p></div>
+  <p style="text-align:center;margin-top:18px"><a class="link" id="peek" href="open.html?demo=1">See her unwrap it</a></p>
+ </section>
+
+ <section class="step">
+  <div class="k"><span class="n">03</span><h2>When should it arrive?</h2></div>
+  <p class="h">It lands in her inbox that morning. Her shower, her due date, the day baby comes home.</p>
+  <div class="when" role="radiogroup" aria-label="Delivery day">
+   <button type="button" class="chip" role="radio" aria-checked="true" data-when="now">Today</button>
+   <button type="button" class="chip" role="radio" aria-checked="false" data-when="day">Pick a day</button>
+  </div>
+  <label class="field" id="dayField" hidden><span class="l">Arrives on</span><input type="date" id="day"></label>
+ </section>
+
+ <section class="step">
+  <div class="k"><span class="n">04</span><h2>Where should it go?</h2></div>
+  <label class="field"><span class="l">Her email</span><input id="toEmail" type="email" inputmode="email" autocomplete="off" placeholder="maya@email.com"></label>
+  <label class="field"><span class="l">Your email, for the receipt</span><input id="fromEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></label>
+ </section>
+
+ <section class="summary" aria-live="polite">
+  <div class="row"><span>Gift</span><b id="sGift">The First 30 + a year with Bella</b></div>
+  <div class="row"><span>For</span><b id="sTo">—</b></div>
+  <div class="row"><span>Arrives</span><b id="sWhen">Today</b></div>
+  <div class="row tot"><span>One time</span><b id="sPrice">$113</b></div>
+ </section>
+ <p class="err" id="err" role="alert"></p>
+ <div class="cta"><button class="pill" id="go">Wrap it up <i>→</i></button></div>
+ <p class="fine">Secure checkout by Stripe. One-time payment, nothing renews on your card.<br>You get a receipt and her gift link, in case you’d rather hand it to her yourself.</p>
+</main>
+<div class="foot"><a href="/first30">The First 30</a> · © 2026 Belly · hello@meetbelly.com</div>
+<script src="/attrib.js" defer></script><script src="gift.js" defer></script></body></html>

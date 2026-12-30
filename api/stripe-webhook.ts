@@ -3,6 +3,7 @@ export const config = { runtime: 'edge' };
 import Stripe from 'stripe';
 import { getStripe, dbSelect, dbUpdate, dbUpsert, resolveStripeWebhookSecret } from './_lib/stripe.js';
 import { sendEbookEmail } from './_lib/ebook-mail.js';
+import { fulfillGift } from './_lib/gifts.js';
 import {
   cleanEmail,
   findOrCreateUser,
@@ -113,7 +114,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session, event?:
     console.log('stripe-webhook: skipping session, payment_status =', session.payment_status);
     return;
   }
-  if (session.metadata?.source === 'ebook' || session.metadata?.source === 'shop') {
+  if (session.metadata?.source === 'ebook' || session.metadata?.source === 'shop' || session.metadata?.source === 'gift') {
     await fulfillOneTime(session, event);
     return;
   }
@@ -449,13 +450,17 @@ async function fulfillOneTime(evSession: Stripe.Checkout.Session, event?: Stripe
     if (md.source === 'ebook') {
       const emailId = await deliverEbook(session);
       await markSession(session.id, { bx_fulfilled: '1', bx_email_id: emailId });
+    } else if (md.source === 'gift') {
+      // Row + gifter receipt + her email if it's due today. Each step is idempotent.
+      await fulfillGift(session);
+      await markSession(session.id, { bx_fulfilled: '1' });
     } else {
       await notifyShopOrder(session);
       await markSession(session.id, { bx_fulfilled: '1' });
     }
   }
   if (md.bx_tracked !== '1') {
-    await trackPaidOrder(session, md.source === 'ebook' ? 'ebook' : 'shop', paidAt, event?.id);
+    await trackPaidOrder(session, md.source === 'ebook' ? 'ebook' : md.source === 'gift' ? 'gift' : 'shop', paidAt, event?.id);
     await markSession(session.id, { bx_tracked: '1' });
   }
 }
@@ -480,7 +485,7 @@ function orderProps(session: Stripe.Checkout.Session) {
 }
 
 /** Paid order → PostHog, timestamped at verified payment confirmation. Never sent to Meta. */
-async function trackPaidOrder(session: Stripe.Checkout.Session, kind: 'ebook' | 'shop', paidAt: string, eventId?: string) {
+async function trackPaidOrder(session: Stripe.Checkout.Session, kind: 'ebook' | 'shop' | 'gift', paidAt: string, eventId?: string) {
   const { distinct, props } = orderProps(session);
   await phCaptureStrict('order_paid', distinct, {
     ...props,
@@ -497,7 +502,7 @@ async function trackPaidOrder(session: Stripe.Checkout.Session, kind: 'ebook' | 
 /** Delayed payment failed → non-revenue event. No side effects, so a throw just means Stripe retries. */
 async function trackPaymentFailed(session: Stripe.Checkout.Session, event: Stripe.Event) {
   const src = session.metadata?.source;
-  if (src !== 'ebook' && src !== 'shop' && src !== 'funnel') return;
+  if (src !== 'ebook' && src !== 'shop' && src !== 'funnel' && src !== 'gift') return;
   const { distinct, props } = orderProps(session);
   const at = new Date(event.created * 1000).toISOString();
   await phCaptureStrict('order_payment_failed', distinct, {

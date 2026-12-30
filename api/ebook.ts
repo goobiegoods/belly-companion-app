@@ -1,7 +1,8 @@
 export const config = { runtime: 'edge' };
 
 // Serves a purchased e-book. Access = a paid Stripe Checkout session id for that product.
-import { getStripe } from './_lib/stripe.js';
+import { getStripe, dbUpdate } from './_lib/stripe.js';
+import { giftByToken, GIFTS } from './_lib/gifts.js';
 import { FIRST30_HTML } from './_lib/first30-book.js';
 import { SOLIDS_HTML } from './_lib/solids-book.js';
 import { RECIPES_HTML } from './_lib/recipes-book.js';
@@ -41,6 +42,21 @@ function page(msg: string, status: number) {
 
 export default async function handler(req: Request) {
   const url = new URL(req.url);
+  const gift = url.searchParams.get('gift') || '';
+  if (gift) {
+    // A gifted copy of The First 30: access = the gift's secret link.
+    try {
+      const g = await giftByToken(gift);
+      if (!g || !GIFTS[g.kind].book) return page('We couldn’t find that gift.', 404);
+      if (!g.opened_at && g.status !== 'scheduled') await dbUpdate(`belly_gifts?id=eq.${g.id}`, { opened_at: new Date().toISOString(), status: g.status === 'claimed' ? 'claimed' : 'opened' });
+      return new Response(withNext('first30', FIRST30_HTML), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' },
+      });
+    } catch (e) {
+      console.error('ebook gift read error:', e);
+      return page('We couldn’t open your book just now. Try again in a minute.', 500);
+    }
+  }
   const sid = url.searchParams.get('sid') || '';
   if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) return page('That link doesn’t look right.', 400);
   try {
