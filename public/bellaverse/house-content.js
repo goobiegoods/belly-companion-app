@@ -8,8 +8,8 @@ export const discoveries={
  lunch:{title:'Tomorrow’s lunchbox',tag:'Kitchen',kind:'lunch',text:'Future-you just sent a tiny thank-you note. Build the lunch you want to have ready tomorrow.',take:'Keep an easy lunch idea for tomorrow.'},
  fridge:{title:'Fridge note',tag:'Kitchen',kind:'pick',text:'What would you like to have waiting for you tomorrow?',choices:['An easy lunch','A snack I enjoy','A water bottle'],take:'Make one thing easy to grab tomorrow.'},
  sink:{title:'The warm sink',tag:'Kitchen',kind:'fact',text:'Make handwashing supplies easy to reach. After a diaper change, wash your hands and baby’s hands with soap and water.',take:'Restock soap at the sink.'},
- mug:{title:'A mug for you',tag:'Kitchen',kind:'pick',text:'The kitchen is not just for everybody else. Choose something kind for yourself.',choices:['A glass of water','A favorite snack','Five quiet minutes'],take:'Put something for yourself on tomorrow’s list.'},
- table:{title:'Someone else’s turn',tag:'Kitchen',kind:'pick',text:'If someone asks how they can help, give them one whole job instead of a list of ten.',choices:['Could you reset the kitchen?','Could you take care of dinner?','Could you handle laundry tonight?'],take:'Ask for one specific task.'},
+ mug:{title:'A mug for you',tag:'Kitchen',kind:'pick',text:'The kitchen is not just for everybody else. Choose something kind for yourself.',choices:['A glass of water','A favorite snack','5 quiet minutes'],take:'Put something for yourself on tomorrow’s list.'},
+ table:{title:'Someone else’s turn',tag:'Kitchen',kind:'pick',text:'If someone asks how they can help, give them 1 whole job instead of a list of 10.',choices:['Could you reset the kitchen?','Could you take care of dinner?','Could you handle laundry tonight?'],take:'Ask for one specific task.'},
  cloud:{title:'Cloud therapy',tag:'Living room',kind:'squeeze',text:'The soft pillow has been waiting for someone to squish it. No assignment. Just play.'},
  lamp:{title:'A little light',tag:'Living room',kind:'toggle',text:'A room looks different when you turn on just one tiny lamp.',take:'Make a cozy corner if it helps you unwind.'},
  bookcase:{title:'A pocket of stories',tag:'Living room',kind:'fact',text:'You don’t have to wait until baby understands the words. A little shared reading or talking can be a lovely routine. Choose a story you actually like.',take:'Keep a favorite story within reach.'},
@@ -29,6 +29,6 @@ export const clueGame=[
 export const feelings=[
  ['My brain has 19 tabs open.','Choose one thing that matters tonight. Leave the rest until tomorrow.'],
  ['I need someone to take a turn.','If you have support available, ask for one entire job: “Could you reset the kitchen tonight?”'],
- ['I haven’t had a minute to myself.','If someone can take over safely, ask for ten minutes just for you.'],
+ ['I haven’t had a minute to myself.','If someone can take over safely, ask for 10 minutes just for you.'],
  ['Honestly? I just want something cute.','Go squish Bella. There is nothing you have to accomplish to belong here.']
 ];

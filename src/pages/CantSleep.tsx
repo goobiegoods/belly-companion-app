@@ -66,7 +66,7 @@ const CantSleep = () => {
           </p>
           <button onClick={() => navigate("/bellaverse?start=outside")} className="rounded-full px-4 py-2 mb-3"
             style={{ ...ctaStyle, fontSize: 12, fontFamily: BODY_FONT }}>
-            Walk outside with Bella
+            Play the Bellaverse
           </button>
           <div className="flex gap-2">
             {visibleTabs.map(tab => (

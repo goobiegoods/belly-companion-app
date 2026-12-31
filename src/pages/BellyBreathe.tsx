@@ -150,7 +150,7 @@ const IntentionStep = ({ onBack, onPick }: { onBack: () => void; onPick: (i: Int
           background: "rgba(242,182,71,0.16)", border: "1px solid rgba(242,182,71,0.45)", color: "var(--cream)",
           fontFamily: BODY_FONT, fontSize: 13, fontWeight: 500,
         }}>
-          Or breathe with Bella in the cave
+          Or try the breathing cave
         </button>
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10, paddingBottom: 24 }}>
           {intentions.map(i => {

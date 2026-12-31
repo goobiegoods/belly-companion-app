@@ -208,9 +208,9 @@ export default function HomePage() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="gh-section-label" style={{ marginBottom: 3 }}>the bellaverse</div>
               <p className="font-gh-serif" style={cardTitle}>
-                {jar ? `Your jar: ${jar} ${jar === 1 ? "light" : "lights"}.` : "A little world, awake when you are."}
+                {jar ? `You have ${jar} ${jar === 1 ? "light" : "lights"} in your jar` : "Can’t sleep? Come play"}
               </p>
-              <p style={{ fontSize: 13, color: "rgba(251,238,224,0.7)", margin: "2px 0 0" }}>Walk with Bella tonight.</p>
+              <p style={{ fontSize: 13, color: "rgba(251,238,224,0.7)", margin: "2px 0 0" }}>{jar ? "Come back and add tonight’s" : "A cozy little game with Bella"}</p>
             </div>
             <ChevronRight size={18} strokeWidth={1.8} style={{ opacity: 0.6, flexShrink: 0 }} />
           </div>
