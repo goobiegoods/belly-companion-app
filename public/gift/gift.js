@@ -3,8 +3,8 @@
   'use strict';
   var GIFTS = {
     first30: { name: 'The First 30', price: 24 },
-    year: { name: 'A year with Bella', price: 89 },
-    both: { name: 'The First 30 + a year with Bella', price: 99 }
+    year: { name: '12 months of Belly', price: 89 },
+    both: { name: 'The First 30 + 12 months of Belly', price: 99 }
   };
   var q = new URLSearchParams(location.search);
   var DEMO = q.get('demo') === '1' || window.BELLY_GIFT_DEMO === true;
@@ -41,12 +41,12 @@
     var to = $('toName').value.trim(), from = $('fromName').value.trim(), note = $('note').value;
     $('cnt').textContent = note.length + ' / 280';
     $('pvTo').textContent = to ? 'For ' + to : 'For you';
-    $('pvMsg').textContent = note.trim() || 'Your note appears here, just as she’ll see it.';
+    $('pvMsg').textContent = note.trim() || 'Your note will show up here.';
     $('pvMsg').className = 'msg' + (note.trim() ? '' : ' ph');
-    $('pvSig').textContent = '— ' + (from || 'with love');
+    $('pvSig').textContent = '— ' + (from || 'Your name');
     $('sGift').textContent = g.name;
     $('sTo').textContent = to || '—';
-    $('sWhen').textContent = state.when === 'now' ? 'Today' : ($('day').value ? pretty($('day').value) : 'Pick a day');
+    $('sWhen').textContent = state.when === 'now' ? 'Today' : ($('day').value ? pretty($('day').value) : 'Pick a date');
     $('sPrice').textContent = '$' + g.price;
     var peek = new URLSearchParams({ demo: '1', to: to || 'Maya', from: from || 'Aunt Rose', gift: state.gift });
     if (note.trim()) peek.set('note', note.trim());
@@ -67,11 +67,11 @@
       deliverOn: state.when === 'now' ? 'now' : $('day').value,
       attr: window.BellyAttr ? window.BellyAttr.get() : null
     };
-    var need = [['toName', 'Who is it for?'], ['fromName', 'Add your name so she knows it’s from you.'], ['toEmail', 'Add her email so it reaches her.'], ['fromEmail', 'Add your email for the receipt.']];
+    var need = [['toName', 'Add her name.'], ['fromName', 'Add your name.'], ['toEmail', 'Add her email.'], ['fromEmail', 'Add your email for the receipt.']];
     for (var i = 0; i < need.length; i++) {
       if (!String(body[need[i][0]]).trim()) { err.textContent = need[i][1]; $(need[i][0]).focus(); return; }
     }
-    go.disabled = true; go.innerHTML = 'Wrapping… <i>→</i>';
+    go.disabled = true; go.innerHTML = 'One sec… <i>→</i>';
     if (DEMO) { setTimeout(function () { location.href = P + 'sent.html?demo=1&to=' + encodeURIComponent(body.toName) + '&from=' + encodeURIComponent(body.fromName) + '&when=' + encodeURIComponent(body.deliverOn); }, 700); return; }
     fetch('/api/gift-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
@@ -80,11 +80,11 @@
         var e = new Error(j.error || 'Checkout is unavailable right now.'); e.code = j.code; throw e;
       })
       .catch(function (e) {
-        go.disabled = false; go.innerHTML = 'Wrap it up <i>→</i>';
+        go.disabled = false; go.innerHTML = 'Continue to checkout <i>→</i>';
         err.textContent = e.message;
         if (e.code && FIELDS[e.code] && $(FIELDS[e.code])) $(FIELDS[e.code]).focus();
       });
   });
-  if (q.get('checkout') === 'cancelled') err.textContent = 'No charge was made. Your gift is still here when you’re ready.';
+  if (q.get('checkout') === 'cancelled') err.textContent = 'No charge was made. Your gift details are still here.';
   if (DEMO) { var b = document.createElement('div'); b.className = 'demo-badge'; b.textContent = 'Preview · no payment'; document.body.appendChild(b); }
 })();

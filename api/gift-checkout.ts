@@ -15,19 +15,19 @@ export default async function handler(req: Request) {
   if (allowed.ok === false) return fjson({ error: 'Checkout is unavailable right now.', code: allowed.reason }, 503);
 
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!isGiftKind(b.gift)) return fjson({ error: 'Pick a gift.', code: 'gift' }, 400);
+  if (!isGiftKind(b.gift)) return fjson({ error: 'Choose a gift.', code: 'gift' }, 400);
   const toName = cleanName(b.toName);
   const fromName = cleanName(b.fromName);
   const toEmail = cleanEmail(b.toEmail);
   const fromEmail = cleanEmail(b.fromEmail);
   const note = cleanNote(b.note);
   const deliverOn = cleanDeliverOn(b.deliverOn);
-  if (!toName) return fjson({ error: 'Who is it for?', code: 'toName' }, 400);
-  if (!toEmail) return fjson({ error: 'Add her email so it reaches her.', code: 'toEmail' }, 400);
-  if (!fromName) return fjson({ error: 'Add your name so she knows it’s from you.', code: 'fromName' }, 400);
+  if (!toName) return fjson({ error: 'Add her name.', code: 'toName' }, 400);
+  if (!toEmail) return fjson({ error: 'Add her email.', code: 'toEmail' }, 400);
+  if (!fromName) return fjson({ error: 'Add your name.', code: 'fromName' }, 400);
   if (!fromEmail) return fjson({ error: 'Add your email for the receipt.', code: 'fromEmail' }, 400);
-  if (!deliverOn) return fjson({ error: 'Pick a day from today up to four months out.', code: 'deliverOn' }, 400);
-  if (toEmail === fromEmail) return fjson({ error: 'Her email and yours are the same. Add hers so it reaches her.', code: 'toEmail' }, 400);
+  if (!deliverOn) return fjson({ error: 'Pick a date within the next 120 days.', code: 'deliverOn' }, 400);
+  if (toEmail === fromEmail) return fjson({ error: 'That’s your email. Add hers instead.', code: 'toEmail' }, 400);
 
   const item = GIFTS[b.gift];
   const now = deliverOn === todayPT();
@@ -40,8 +40,8 @@ export default async function handler(req: Request) {
           currency: 'usd',
           unit_amount: item.cents,
           product_data: {
-            name: `Gift · ${item.name}`,
-            description: now ? `For ${toName}, sent today by email` : `For ${toName}, arrives ${prettyDay(deliverOn)}`,
+            name: `Gift: ${item.name}`,
+            description: now ? `For ${toName}, emailed today` : `For ${toName}, emailed ${prettyDay(deliverOn)}`,
           },
         },
         quantity: 1,
@@ -57,8 +57,8 @@ export default async function handler(req: Request) {
       },
       payment_intent_data: { metadata: { source: 'gift', product: `gift_${b.gift}` } },
       custom_text: { submit: { message: item.year
-        ? 'One-time payment. Her year starts when she opens it and never renews on your card.'
-        : 'One-time payment. She gets her own copy, forever.' } },
+        ? 'One-time payment. Her 12 months start when she opens the gift, and nothing renews on your card.'
+        : 'One-time payment. The book is hers to keep.' } },
     });
     return fjson({ url: session.url });
   } catch (e) {

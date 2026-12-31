@@ -36,12 +36,11 @@
     $('hFrom').textContent = g.from;
     $('tagTo').textContent = g.to;
     $('nFrom').textContent = 'From ' + g.from;
-    $('nMsg').textContent = g.note || ('Thinking of you, ' + g.to + ', and the little one. This is for you.');
+    $('nMsg').textContent = g.note || 'Thinking of you and the baby.';
     $('nSig').textContent = '— ' + g.from;
-    $('lcap').textContent = 'A first light, from ' + g.from;
     $('cBook').hidden = !g.book;
     $('cYear').hidden = !g.year;
-    if (g.claimed) yearDone('Your year has begun. Your sign-in link is in your email.');
+    if (g.claimed) yearDone('You’re all set. Your sign-in link is in your email.');
     document.title = 'A gift from ' + g.from + ' · Belly';
     $('openBook').href = DEMO ? '#' : '/api/ebook?gift=' + encodeURIComponent(TOKEN);
   }
@@ -82,19 +81,19 @@
 
   function yearDone(t) { var c = $('claim'); c.hidden = true; var d = $('yearDone'); d.hidden = false; d.textContent = t; }
   $('claim').addEventListener('click', function () {
-    var c = $('claim'); c.disabled = true; c.innerHTML = 'Opening… <i>→</i>';
-    if (DEMO) { setTimeout(function () { yearDone('Your year has begun. I just sent your sign-in link to m•••@email.com. No password, no card.'); }, 900); return; }
+    var c = $('claim'); c.disabled = true; c.innerHTML = 'One sec… <i>→</i>';
+    if (DEMO) { setTimeout(function () { yearDone('You’re in. We sent a sign-in link to m•••@email.com. Tap it to open Belly.'); }, 900); return; }
     fetch('/api/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: TOKEN, action: 'claim' }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.ok) throw new Error(j.error || 'Something went wrong. Try again in a minute.');
-        yearDone(j.already ? 'Your year is already yours. I sent a fresh sign-in link to ' + j.emailHint + '.' : 'Your year has begun. I just sent your sign-in link to ' + j.emailHint + '. No password, no card.');
+        yearDone(j.already ? 'You’re already set up. We sent a new sign-in link to ' + j.emailHint + '.' : 'You’re in. We sent a sign-in link to ' + j.emailHint + '. Tap it to open Belly.');
       })
-      .catch(function (e) { c.disabled = false; c.innerHTML = 'Begin your year <i>→</i>'; var d = $('yearDone'); d.hidden = false; d.textContent = e.message; });
+      .catch(function (e) { c.disabled = false; c.innerHTML = 'Start using Belly <i>→</i>'; var d = $('yearDone'); d.hidden = false; d.textContent = e.message; });
   });
   $('openBook').addEventListener('click', function (e) {
     if (!DEMO) return;
-    e.preventDefault(); var d = $('bookDone'); d.hidden = false; d.textContent = 'In her real gift, The First 30 opens right here, hers to keep.';
+    e.preventDefault(); var d = $('bookDone'); d.hidden = false; d.textContent = 'In the real gift, this opens The First 30.';
   });
 
   if (DEMO) {
@@ -103,7 +102,7 @@
     var gift = q.get('gift') || 'both';
     show({
       to: q.get('to') || 'Maya', from: q.get('from') || 'Aunt Rose',
-      note: q.get('note') || 'You’re going to be the most wonderful mama. Let someone take care of you for once. I love you both already.',
+      note: q.get('note') || 'So proud of you. Can’t wait to meet the baby! Love you both.',
       book: gift !== 'year', year: gift !== 'first30', claimed: false
     });
     var b = document.createElement('div'); b.className = 'demo-badge'; b.textContent = 'Preview'; document.body.appendChild(b);

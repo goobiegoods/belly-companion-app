@@ -3,8 +3,8 @@
   var q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   function fill(j) {
     $('line').textContent = j.today
-      ? j.to + ' is getting her gift by email right now. When she opens it, your note is the first thing she reads.'
-      : j.to + ' gets her gift by email on the morning of ' + j.day + '. When she opens it, your note is the first thing she reads.';
+      ? 'We just emailed it to ' + j.to + '. Your note is the first thing she’ll see when she opens it.'
+      : 'We’ll email it to ' + j.to + ' on the morning of ' + j.day + '. Your note is the first thing she’ll see.';
     $('handoff').hidden = false;
     $('peek').href = j.link + (j.link.indexOf('?') < 0 ? '?' : '&') + 'by=1';
     $('copy').addEventListener('click', function () {
@@ -26,7 +26,7 @@
     fetch('/api/gift?sid=' + encodeURIComponent(sid)).then(function (r) { return r.json(); }).then(function (j) {
       if (j.pending && tries++ < 15) return setTimeout(poll, 1500);
       if (j.link) return fill(j);
-      $('line').textContent = 'Your gift is wrapped. Your receipt and her link are on their way to your email.';
-    }).catch(function () { $('line').textContent = 'Your gift is wrapped. Your receipt and her link are on their way to your email.'; });
+      $('line').textContent = 'Your gift is set. Your receipt and her gift link are on the way to your email.';
+    }).catch(function () { $('line').textContent = 'Your gift is set. Your receipt and her gift link are on the way to your email.'; });
   })();
 })();

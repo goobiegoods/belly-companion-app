@@ -11,8 +11,8 @@ import { cleanEmail, sendEmail, findOrCreateUser, magicLinkFor, subscriptionHist
 export type GiftKind = 'first30' | 'year' | 'both';
 export const GIFTS: Record<GiftKind, { name: string; cents: number; book: boolean; year: boolean }> = {
   first30: { name: 'The First 30', cents: 2400, book: true, year: false },
-  year: { name: 'A year with Bella', cents: 8900, book: false, year: true },
-  both: { name: 'The First 30 + a year with Bella', cents: 9900, book: true, year: true },
+  year: { name: '12 months of Belly', cents: 8900, book: false, year: true },
+  both: { name: 'The First 30 + 12 months of Belly', cents: 9900, book: true, year: true },
 };
 export const isGiftKind = (k: unknown): k is GiftKind => typeof k === 'string' && k in GIFTS;
 export const YEAR_DAYS = 365;
@@ -113,19 +113,18 @@ const patch = (id: string, p: Partial<GiftRow>) => dbUpdate(`belly_gifts?id=eq.$
 
 // ------------------------------------------------------------------ emails
 const what = (k: GiftKind) =>
-  k === 'both' ? 'The First 30 and a year with Bella' : k === 'year' ? 'a year with Bella' : 'The First 30';
+  k === 'both' ? 'The First 30 and 12 months of Belly' : k === 'year' ? '12 months of Belly' : 'The First 30';
 
 /** To her, on the delivery day. Never shows the price. The note waits inside the gift. */
 export function recipientEmail(g: Pick<GiftRow, 'from_name' | 'to_name' | 'token'>) {
   const p = {
-    preheader: `${g.from_name} wrapped something for you. Open it somewhere cozy.`,
+    preheader: `${g.from_name} got you a gift from Belly.`,
     icon: '',
     eyebrow: 'A gift for you',
-    headline: `${g.from_name} sent you *something.*`,
+    headline: `${g.from_name} sent you *a gift.*`,
     paragraphs: [
-      `Hi ${g.to_name}, I'm Bella.`,
-      `${g.from_name} wrapped a little something for your first months as a mama, with a note just for you.`,
-      'Find a quiet minute, maybe with a warm cup, and open it.',
+      `Hi ${g.to_name}, it's Bella from Belly.`,
+      `${g.from_name} got you a gift and wrote you a note. Tap below to open it.`,
     ],
     cta: { label: 'Open your gift', url: giftLink(g.token) },
     signoff: true,
@@ -139,71 +138,70 @@ export function gifterEmail(g: Pick<GiftRow, 'from_name' | 'to_name' | 'token' |
   const day = prettyDay(g.deliver_on);
   const item = GIFTS[g.kind];
   const p = {
-    preheader: sendsToday ? `Your gift is on its way to ${g.to_name}.` : `Your gift reaches ${g.to_name} on ${day}.`,
+    preheader: sendsToday ? `We just emailed your gift to ${g.to_name}.` : `We'll email your gift to ${g.to_name} on ${day}.`,
     icon: '',
-    eyebrow: 'Your gift is wrapped',
-    headline: `Wrapped and *ready.*`,
+    eyebrow: 'Your receipt',
+    headline: `Thanks, *${g.from_name}.*`,
     paragraphs: [
-      `Thank you, ${g.from_name}.`,
       sendsToday
-        ? `${g.to_name} is getting her gift by email right now. When she opens it, your note is the first thing she reads.`
-        : `${g.to_name} gets her gift by email on the morning of ${day}. When she opens it, your note is the first thing she reads.`,
+        ? `Your gift for ${g.to_name} is on its way. We just emailed it to her, and your note is the first thing she'll see.`
+        : `Your gift for ${g.to_name} is all set. We'll email it to her on the morning of ${day}, and your note is the first thing she'll see.`,
     ],
     features: [
-      { icon: '', title: 'What she gets', text: item.year ? (item.book ? 'The First 30, plus a full year of Belly with Bella, her doula who is awake at 3am.' : 'A full year of Belly with Bella, her doula who is awake at 3am.') : 'The First 30: one page a day for her first month home, with a warm bowl and a tiny win.' },
-      { icon: '', title: 'Rather hand it to her yourself?', text: `Her gift opens at this link. Text it, or open it together: ${giftLink(g.token)}` },
+      { icon: '', title: 'What she gets', text: item.year ? (item.book ? 'The First 30 guide plus 12 months of the Belly app.' : '12 months of the Belly app, with Bella to answer her questions day or night.') : 'The First 30, our day-by-day guide for her first month home with baby.' },
+      { icon: '', title: 'Want to give it in person?', text: `Here's her gift link. Text it to her or open it together: ${giftLink(g.token)}` },
       ...(g.note ? [{ icon: '', title: 'Your note', text: g.note.replace(/\n+/g, ' ') }] : []),
     ],
-    note: `Receipt: ${esc(item.name)} · $${(g.amount_cents / 100).toFixed(0)} · one-time payment.${item.year ? ' Her year starts the day she opens it and never renews on your card.' : ''}`,
+    note: `Receipt: ${esc(item.name)} · $${(g.amount_cents / 100).toFixed(0)} · one-time payment.${item.year ? ' Her 12 months start when she opens it, and nothing renews on your card.' : ''}`,
     signoff: true,
     footer: { reason: `You're getting this because you sent a gift from Belly.` },
   };
-  return { subject: sendsToday ? `Your gift is on its way to ${g.to_name}` : `Your gift for ${g.to_name} is wrapped`, html: layout(p), text: plain(p) };
+  return { subject: sendsToday ? `Your gift to ${g.to_name} is on its way` : `Your gift to ${g.to_name} is all set`, html: layout(p), text: plain(p) };
 }
 
 /** To her, once she opens a year gift: her sign-in link. */
 export function yearBegunEmail(toName: string, fromName: string, link: string, until: Date | null) {
   const p = {
-    preheader: `Your year with Bella has begun, from ${fromName}.`,
+    preheader: `${fromName} gave you 12 months of Belly. Here's how to get in.`,
     icon: '',
-    eyebrow: 'Your year begins',
-    headline: `Your year with Bella, *begun.*`,
+    eyebrow: 'Your gift',
+    headline: `Welcome to *Belly.*`,
     paragraphs: [
-      `Welcome, ${toName}. ${fromName} gave you a full year of Belly, and it starts tonight.`,
-      'Tap below to open Belly. No password, no card.',
+      `Hi ${toName}, it's Bella. ${fromName} gave you 12 months of Belly, and it's ready to use now.`,
+      'Tap below to open the app. No password or card needed.',
     ],
     features: [
-      { icon: '', title: 'Ask me anything', text: 'Day or night, about you or baby. I answer like a doula would.' },
-      { icon: '', title: 'Your week, your glow', text: 'Tell me your due date or baby’s birthday and your days fill in.' },
-      { icon: '', title: 'Other mamas', text: 'The Mamas circle is always open, even at 3am.' },
+      { icon: '', title: 'Ask me anything', text: 'Day or night, about you or the baby.' },
+      { icon: '', title: 'Add your due date', text: 'Or the baby’s birthday, and your week-by-week fills in.' },
+      { icon: '', title: 'Meet other moms', text: 'The Mamas group is open anytime.' },
     ],
     cta: { label: 'Open Belly', url: link },
     note: until
-      ? `Your gift runs until ${until.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. Nothing renews and no card is on file. This sign-in link works once; for a new one go to ${esc(appUrl())}/auth.`
-      : `This sign-in link works once; for a new one go to ${esc(appUrl())}/auth.`,
+      ? `Your gift runs until ${until.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. Nothing renews, and there's no card on file. This sign-in link works once. If it expires, get a new one at ${esc(appUrl())}/auth.`
+      : `This sign-in link works once. If it expires, get a new one at ${esc(appUrl())}/auth.`,
     signoff: true,
     footer: { reason: `You're getting this because you opened a gift from ${fromName} on Belly.` },
   };
-  return { subject: 'Your year with Bella has begun', html: layout(p), text: plain(p) };
+  return { subject: 'Your Belly gift is ready to use', html: layout(p), text: plain(p) };
 }
 
 /** Two weeks before a gifted year ends. */
 export function renewEmail(toName: string, fromName: string, until: Date) {
   const day = until.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const p = {
-    preheader: `Your year from ${fromName} ends ${day}. Keep me close?`,
+    preheader: `Your Belly gift from ${fromName} ends ${day}.`,
     icon: '',
-    eyebrow: 'Your gifted year',
-    headline: `Keep me *close?*`,
+    eyebrow: 'Your Belly gift',
+    headline: `Want to keep *Belly?*`,
     paragraphs: [
-      `Hi ${toName}. The year of Belly ${fromName} gave you ends on ${day}.`,
-      'If you want me to stay, you can keep everything, your chats, your journal and your days, for $89 a year. If not, nothing happens and nothing is charged.',
+      `Hi ${toName}, the 12 months of Belly that ${fromName} gave you end on ${day}.`,
+      'To keep your chats, journal and progress, you can stay on for $89 a year. If not, you don’t need to do anything and you won’t be charged.',
     ],
     cta: { label: 'Keep Belly', url: `${appUrl()}/me?keep=gift` },
     signoff: true,
     footer: { reason: `You're getting this because you have a gifted year of Belly.` },
   };
-  return { subject: `Your year from ${fromName} ends ${day}`, html: layout(p), text: plain(p) };
+  return { subject: `Your Belly gift ends ${day}`, html: layout(p), text: plain(p) };
 }
 
 // ------------------------------------------------------------------ webhook fulfilment
@@ -278,7 +276,7 @@ export async function claimYear(g: GiftRow): Promise<{ emailHint: string; alread
   if (hist.active && hist.customerId) {
     await getStripe().customers.createBalanceTransaction(
       hist.customerId,
-      { amount: -GIFTS.year.cents, currency: 'usd', description: `Gift from ${g.from_name}: a year of Belly` },
+      { amount: -GIFTS.year.cents, currency: 'usd', description: `Gift from ${g.from_name}: 12 months of Belly` },
       { idempotencyKey: `belly-gift-credit/${g.id}` },
     );
     credited = hist.customerId;

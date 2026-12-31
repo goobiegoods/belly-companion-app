@@ -43,8 +43,8 @@ export default async function handler(req: Request) {
       return fjson({ ok: true });
     }
     if (b.action === 'claim') {
-      if (!GIFTS[g.kind].year) return fjson({ error: 'This gift is a book. Tap Open your book.' }, 400);
-      if (limited(`giftclaim:${g.id}`, 3, 10 * 60_000)) return fjson({ error: 'I just sent your link. Check your email in a minute.' }, 429);
+      if (!GIFTS[g.kind].year) return fjson({ error: 'This gift is the book. Tap Read it now.' }, 400);
+      if (limited(`giftclaim:${g.id}`, 3, 10 * 60_000)) return fjson({ error: 'We just sent your link. Check your email.' }, 429);
       const r = await claimYear(g);
       return fjson({ ok: true, ...r });
     }

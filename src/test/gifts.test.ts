@@ -42,7 +42,7 @@ describe("gift emails", () => {
   });
   it("the receipt says nothing renews on the gifter's card", () => {
     const m = gifterEmail({ from_name: "A", to_name: "B", token: t, kind: "both", amount_cents: 9900, deliver_on: "2027-02-14", note: "" }, false);
-    expect(m.text).toMatch(/never renews on your card/);
+    expect(m.text).toMatch(/nothing renews on your card/);
     expect(m.text).toContain("$99");
   });
   it("no banned words in any gift copy", () => {

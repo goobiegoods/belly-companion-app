@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A gift for you · Belly</title><meta name="robots" content="noindex"><meta name="theme-color" content="#150A1F">
-<meta property="og:title" content="Someone sent you a gift"><meta property="og:description" content="Open it somewhere cozy."><meta property="og:image" content="https://meetbelly.com/og.jpg">
+<meta property="og:title" content="Someone sent you a gift"><meta property="og:description" content="Tap to open it."><meta property="og:image" content="https://meetbelly.com/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gift.css"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -10,7 +10,7 @@
  <div class="o-msg" id="loading"><div class="orb" style="--s:56px;margin:0 auto"></div></div>
 
  <div id="gift" hidden>
-  <div class="o-head"><span class="mono" id="hFor">A gift for you</span><h1><span id="hFrom">Someone</span> wrapped <span class="acc">something.</span></h1></div>
+  <div class="o-head"><span class="mono" id="hFor">A gift for you</span><h1><span id="hFrom">Someone</span> sent you <span class="acc">a gift.</span></h1></div>
   <div class="o-box" id="box">
    <div class="beam" aria-hidden="true"></div>
    <div class="gb"><div class="body"><div class="rv"></div><div class="rh"></div></div><div class="lid"><div class="rv"></div></div><div class="bow"><div class="tl l"></div><div class="tl r"></div><div class="lp l"></div><div class="lp r"></div><div class="kn"></div></div><div class="tag"><small>For</small><span id="tagTo">you</span></div></div>
@@ -19,14 +19,13 @@
   </div>
   <p class="hint" id="hint">Tap the <b>bow</b> to open</p>
   <div class="lantern" aria-hidden="true"><div class="lt"></div><div class="lb"></div><div class="lbt"></div></div>
-  <p class="lantern-cap" id="lcap"></p>
-
+  
   <div class="note" id="note" aria-live="polite"><span class="mono" id="nFrom">From</span><p class="msg" id="nMsg"></p><p class="sig" id="nSig"></p></div>
   <div class="after" id="after">
-   <div class="gcard" id="cBook" hidden><span class="ic book">30</span><div><span class="mono">Yours to keep</span><b>The First 30</b><p>One page a day for your first month home, with a warm bowl and a tiny win.</p><a class="go" id="openBook" href="#">Open your book <i>→</i></a><p class="done" id="bookDone" hidden></p></div></div>
-   <div class="gcard" id="cYear" hidden><span class="ic"><span class="orb" style="--s:46px"></span></span><div><span class="mono">A full year</span><b>Your year with Bella</b><p>Your doula, awake at 3am, for a whole year. No card, nothing renews.</p><button class="go" id="claim">Begin your year <i>→</i></button><p class="done" id="yearDone" hidden></p></div></div>
+   <div class="gcard" id="cBook" hidden><span class="ic book">30</span><div><span class="mono">Your book</span><b>The First 30</b><p>A day-by-day guide for your first month home with baby.</p><a class="go" id="openBook" href="#">Read it now <i>→</i></a><p class="done" id="bookDone" hidden></p></div></div>
+   <div class="gcard" id="cYear" hidden><span class="ic"><span class="orb" style="--s:46px"></span></span><div><span class="mono">12 months</span><b>Belly, free for a year</b><p>Ask Bella anything, day or night. No card needed, and it doesn’t renew.</p><button class="go" id="claim">Start using Belly <i>→</i></button><p class="done" id="yearDone" hidden></p></div></div>
   </div>
-  <p class="closing" id="closing"><button class="link" id="replay">Open it again</button> · made with love by Belly</p>
+  <p class="closing" id="closing"><button class="link" id="replay">Watch it again</button> · Belly</p>
  </div>
 </main>
 <script src="open.js" defer></script></body></html>
