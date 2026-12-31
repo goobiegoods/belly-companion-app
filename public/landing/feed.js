@@ -403,18 +403,18 @@ var RI=[[.5,'cup','rolled oats'],[1,'tsp','turmeric'],[1,'tbsp','raw honey'],[.5
 function rcp(){document.getElementById('ri').innerHTML=RI.map(function(r){return '<li><b>'+(Math.round(r[0]*sv/2*4)/4)+'</b> '+r[1]+' '+r[2]+'</li>';}).join('');document.getElementById('svn').textContent='serves '+sv;}
 document.getElementById('svp').onclick=function(){sv=Math.min(8,sv+1);rcp();};document.getElementById('svm').onclick=function(){sv=Math.max(1,sv-1);rcp();};rcp();setFeat();
 var COL0=document.getElementById('col2').innerHTML;
-var TR={pregnant:{nm:'Growing',o:['bella','scan','offer','first30','glow','meme','breathe','courses','comm','feat','recipes','jar','shelf'],
+var TR={pregnant:{nm:'Growing',o:['bella','scan','world','offer','first30','glow','meme','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me at 3am, googling:','is this normal?','why am I crying at a commercial','can I eat this','Skip the 3am spiral.'],
  sc:['lavender calm','BODY LOTION · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies for pregnancy.'},
-trying:{nm:'The Wait',o:['bella','glow','offer','meme','first30','scan','breathe','courses','comm','feat','recipes','jar','shelf'],
+trying:{nm:'The Wait',o:['bella','glow','world','offer','meme','first30','scan','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me, day 9 of the wait:','is this a symptom or wishful thinking','how many days until I can test','did I do this right','Skip the two-week-wait spiral.'],
  sc:['rose glow','FACE SERUM · 1 FL OZ',"Know what's in it before it's on you.",''],sh:'Remedies chosen for your cycle.',
  po:[['A','ana · cycle 4','#2C9C8F','Two pink lines. I still do not believe it.'],['S','sade · cycle 9','#B5386B','Nine months of trying. Be gentle with yourself.'],['K','kim · cycle 2','#E8622E','Anyone else counting days to testing?'],['L','lena · cycle 6','#F2B647','Warm meals and early nights. That is my whole plan.']]},
-postpartum:{nm:'Mama Mode',o:['bella','first30','glow','offer','breathe','meme','scan','courses','comm','feat','recipes','jar','shelf'],
+postpartum:{nm:'Mama Mode',o:['bella','first30','glow','world','offer','breathe','meme','scan','courses','comm','feat','recipes','jar','shelf'],
  me:['me, holding baby at 3am:','is it normal that I cry every evening','how often should they eat','am I doing this right','Skip the 3am-feed spiral.'],
  sc:['soft wash','BABY WASH · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies chosen for recovery.',
  po:[['M','maya · day 6','#2C9C8F','Nobody warned me about the 3am quiet.'],['J','jo · week 3','#B5386B','Cried happy tears and tired tears in the same hour.'],['T','tia · week 8','#E8622E','We left the house today. Victory.'],['R','rae · day 12','#F2B647','Anyone else awake feeding right now?']]},
-little:{nm:'Big Feelings',o:['bella','scan','offer','first30','meme','glow','breathe','courses','comm','feat','recipes','jar','shelf'],
+little:{nm:'Big Feelings',o:['bella','scan','world','offer','first30','meme','glow','breathe','courses','comm','feat','recipes','jar','shelf'],
  me:['me, after bedtime, googling:','why will they only eat beige food','how do I get them to sleep','is this a phase','Skip the bedtime-battle spiral.'],
  sc:['sunny splash','KIDS SHAMPOO · 8 FL OZ',"Know what's in it before it's on baby.",''],sh:'Remedies chosen for little ones.',
  po:[['D','dee · 2 yrs','#E8622E','Toddler ate a green thing. Frame it.'],['P','pia · 4 mo','#2C9C8F','Sleep regression is not a personality trait.'],['N','nia · 18 mo','#B5386B','Big feelings at the grocery store again.'],['C','cam · 3 yrs','#F2B647','Bedtime took 90 minutes. We survived.']]}};
